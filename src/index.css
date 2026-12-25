@@ -15,7 +15,7 @@
   --accent-hover: #cc0000;
   --accent-soft: rgba(255, 0, 0, 0.16);
   --accent-border: rgba(255, 0, 0, 0.55);
-  --font-display: "Anton", "Impact", "Arial Narrow", "Segoe UI", sans-serif;
+  --font-display: "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   --success: #10b981;
   --warning: #f59e0b;
   --danger: #ff0000;
@@ -35,9 +35,9 @@ html, body, #root {
   height: 100%;
   background: var(--bg-app-gradient);
   color: var(--text);
-  font-family: "Anton", "Impact", "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
   font-size: 13px;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.005em;
   line-height: 1.45;
   overflow: hidden;
   -webkit-font-smoothing: antialiased;

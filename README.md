@@ -47,6 +47,17 @@ Adobe Theme Studio **never**:
 
 ---
 
+## Download & Install (Windows `.exe`)
+
+Download the latest release from the [GitHub Releases](https://github.com/rohitmarathe550/ADOBE-THEME-STUDIO/releases) page:
+
+- **`AdobeThemeStudio-Setup-2.0.0-x64.exe`** — Full Windows Setup Wizard (choose any install folder, creates Desktop & Start Menu shortcuts).
+- **`AdobeThemeStudio-Portable-2.0.0-x64.exe`** — Portable executable (run directly, no installation required).
+
+> **Tip for Photoshop `UIColors.txt` overrides:** Right-click the installed **Adobe Theme Studio** shortcut and select **Run as administrator** so it can write to `Program Files\Adobe\...` after creating a verified backup.
+
+---
+
 ## Development Setup
 
 ```bash

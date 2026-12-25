@@ -349,6 +349,14 @@ function registerIpcHandlers(): void {
 
       // Premiere Pro real native appearance prefs adapter (Documents\Adobe\Premiere Pro)
       if (params.mode === 'premiere-prefs') {
+        if (targetApp?.isRunning) {
+          return {
+            success: false,
+            appId: 'premiere',
+            mode: 'premiere-prefs',
+            message: 'Premiere Pro is currently running! Close Premiere Pro first so it does not overwrite your theme preferences on exit.'
+          };
+        }
         const prefsFile = findPremierePrefsFile();
         if (!prefsFile) {
           return {
@@ -410,6 +418,14 @@ function registerIpcHandlers(): void {
 
       // After Effects real native appearance prefs adapter (%APPDATA%\Adobe\After Effects)
       if (params.mode === 'after-effects-prefs') {
+        if (targetApp?.isRunning) {
+          return {
+            success: false,
+            appId: 'after-effects',
+            mode: 'after-effects-prefs',
+            message: 'After Effects is currently running! Close After Effects first so it does not overwrite your theme preferences on exit.'
+          };
+        }
         const prefsFile = findAfterEffectsGeneralPrefsFile();
         if (!prefsFile) {
           return {

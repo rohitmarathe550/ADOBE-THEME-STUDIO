@@ -186,16 +186,20 @@ describe('Compatibility engine', () => {
 });
 
 describe('Premiere Pro & After Effects real prefs adapters (isolated fixtures)', () => {
-  it('patches Premiere Pro XML brightness and contrast safely', () => {
+  it('patches Premiere Pro XML brightness, contrast, and label colors safely', () => {
     const xml = `<PremiereData><Properties>
       <fe.color.brightnesscc8.1>7.999999</fe.color.brightnesscc8.1>
       <fe.appearance.usereducedcontrast>true</fe.appearance.usereducedcontrast>
+      <BE.Prefs.LabelColors.0>11405886</BE.Prefs.LabelColors.0>
+      <BE.Prefs.LabelColors.1>6769408</BE.Prefs.LabelColors.1>
     </Properties></PremiereData>`;
     expect(validatePremierePrefsStructure(xml).valid).toBe(true);
     const pr = BUILT_IN_THEMES.find((t) => t.id === 'pr-timeline-crimson')!;
     const out = patchPremierePrefs(xml, pr);
     expect(out.modifiedKeys).toContain('fe.color.brightnesscc8.1');
     expect(out.modifiedKeys).toContain('fe.appearance.usereducedcontrast');
+    expect(out.modifiedKeys).toContain('BE.Prefs.LabelColors.0');
+    expect(out.modifiedKeys).toContain('BE.Prefs.LabelColors.1');
     expect(out.patchedContent).toContain('<fe.appearance.usereducedcontrast>false</fe.appearance.usereducedcontrast>');
   });
 

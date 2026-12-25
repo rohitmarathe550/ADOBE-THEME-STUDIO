@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { hexToHsl } from '../../../shared/colors';
+import { hexToHsl, hexToRgb, hslToRgb } from '../../../shared/colors';
 import type { ThemeDefinition } from '../../../shared/types';
 
 export function findPremierePrefsFile(): string | null {
@@ -71,6 +71,20 @@ export function patchPremierePrefs(
   if (contrastRegex.test(content)) {
     content = content.replace(contrastRegex, `$1${reducedContrast ? 'true' : 'false'}$3`);
     modifiedKeys.push('fe.appearance.usereducedcontrast');
+  }
+
+  // Generate 16 harmonious timeline clip label colors tinted around theme accent (Windows BGR COLORREF int)
+  const accentHsl = hexToHsl(theme.palette.accentColor);
+  for (let i = 0; i < 16; i++) {
+    const labelRegex = new RegExp(`(<BE\\.Prefs\\.LabelColors\\.${i}>)(\\d+)(<\\/BE\\.Prefs\\.LabelColors\\.${i}>)`);
+    if (!labelRegex.test(content)) continue;
+    const hueOffset = (i - 8) * 14;
+    const sat = Math.max(25, Math.min(92, accentHsl.s - (i % 3) * 12));
+    const lit = Math.max(24, Math.min(68, 34 + (i % 4) * 10));
+    const rgb = hslToRgb({ h: (accentHsl.h + hueOffset + 360) % 360, s: sat, l: lit });
+    const bgrInt = (rgb.b << 16) | (rgb.g << 8) | rgb.r;
+    content = content.replace(labelRegex, `$1${bgrInt}$3`);
+    modifiedKeys.push(`BE.Prefs.LabelColors.${i}`);
   }
 
   return {

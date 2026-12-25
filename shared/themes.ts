@@ -95,6 +95,7 @@ function accentPalette(opts: {
   secondary: string;
   text?: string;
   muted?: string;
+  border?: string;
   accent: string;
   highlight: string;
   selection: string;
@@ -113,7 +114,8 @@ function accentPalette(opts: {
     accentColor: opts.accent,
     selectionColor: opts.selection,
     highlightColor: opts.highlight,
-    borderColor: opts.accent,
+    // Keep structural panel/layer dividers clean neutral dark (no loud colored lines!)
+    borderColor: opts.border ?? '#26262C',
     buttonBackground: opts.buttonBg,
     buttonText: opts.text ?? '#FFFFFF',
     hoverColor: opts.hover,

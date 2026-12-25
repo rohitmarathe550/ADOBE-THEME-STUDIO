@@ -39,14 +39,14 @@ export const PHOTOSHOP_UICOLOR_MAP: Array<{
   { keyName: 'HUDBackground', paletteKey: 'panelBackground' },
   { keyName: 'HyperLink', paletteKey: 'highlightColor' },
 
-  // Borders, Dividers & Frames
+  // Borders, Dividers & Frames (kept subtle & neutral — never loud accent lines between layers!)
   { keyName: 'BevelHighlight', paletteKey: 'borderColor' },
   { keyName: 'BevelShadow', paletteKey: 'borderColor' },
-  { keyName: 'WidgetDivider', paletteKey: 'accentColor' },
+  { keyName: 'WidgetDivider', paletteKey: 'borderColor' },
   { keyName: 'WidgetGeneralFrame', paletteKey: 'borderColor' },
   { keyName: 'GroupFrame', paletteKey: 'borderColor' },
-  { keyName: 'GripperStroke', paletteKey: 'accentColor' },
-  { keyName: 'WidgetEditLowerFrame', paletteKey: 'borderColor' },
+  { keyName: 'GripperStroke', paletteKey: 'borderColor' },
+  { keyName: 'WidgetEditLowerFrame', paletteKey: 'accentColor' },
   { keyName: 'ScrollingListSeparator', paletteKey: 'borderColor' },
 
   // Lists, Selected Layers & Highlights
@@ -56,9 +56,9 @@ export const PHOTOSHOP_UICOLOR_MAP: Array<{
   { keyName: 'ScrollingListSelected', paletteKey: 'selectionColor' },
   { keyName: 'ScrollingListSelectedDefault', paletteKey: 'selectionColor' },
   { keyName: 'ScrollingListSelectedOne', paletteKey: 'selectionColor' },
-  { keyName: 'ScrollingListSelectedFrame', paletteKey: 'accentColor' },
-  { keyName: 'ScrollingListSelectedFrameDefault', paletteKey: 'accentColor' },
-  { keyName: 'ScrollingListSelectedFrameOne', paletteKey: 'accentColor' },
+  { keyName: 'ScrollingListSelectedFrame', paletteKey: 'borderColor' },
+  { keyName: 'ScrollingListSelectedFrameDefault', paletteKey: 'borderColor' },
+  { keyName: 'ScrollingListSelectedFrameOne', paletteKey: 'borderColor' },
   { keyName: 'ScrollingListSubSelected', paletteKey: 'hoverColor' },
   { keyName: 'ScrollingListNeutralSelected', paletteKey: 'selectionColor' },
   { keyName: 'EditHighlight', paletteKey: 'accentColor' },

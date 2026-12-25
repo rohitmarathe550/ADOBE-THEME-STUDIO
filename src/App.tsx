@@ -739,7 +739,6 @@ export default function App() {
                             palette: {
                               ...editorTheme.palette,
                               accentColor: ac,
-                              borderColor: ac,
                               highlightColor: ac,
                               scrollbarColor: ac
                             }
@@ -775,7 +774,6 @@ export default function App() {
                               palette: {
                                 ...editorTheme.palette,
                                 accentColor: sw.hex,
-                                borderColor: sw.hex,
                                 highlightColor: sw.hex,
                                 scrollbarColor: sw.hex
                               }

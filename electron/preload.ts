@@ -21,7 +21,7 @@ const api = {
   applyTheme: (params: {
     appId: AdobeAppId;
     themeId: string;
-    mode: 'uxp-sync' | 'photoshop-uicolors' | 'native-guide';
+    mode: 'uxp-sync' | 'photoshop-uicolors' | 'premiere-prefs' | 'after-effects-prefs' | 'native-guide';
     confirmed: boolean;
   }): Promise<ApplyResult> => ipcRenderer.invoke('theme:apply', params),
   getNativeScript: (mode: ThemeDefinition['nativeBaseMode']): Promise<string> =>

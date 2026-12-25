@@ -132,7 +132,7 @@ export interface AppStatePayload {
 export interface ApplyResult {
   success: boolean;
   appId: AdobeAppId;
-  mode: 'uxp-sync' | 'photoshop-uicolors' | 'native-guide';
+  mode: 'uxp-sync' | 'photoshop-uicolors' | 'premiere-prefs' | 'after-effects-prefs' | 'native-guide';
   message: string;
   requiresRestart?: boolean;
   requiresAdmin?: boolean;

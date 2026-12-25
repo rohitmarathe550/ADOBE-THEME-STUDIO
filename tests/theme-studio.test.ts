@@ -11,6 +11,14 @@ import {
   patchPhotoshopUIColors,
   validateUIColorsStructure
 } from '../electron/services/adapters/photoshop';
+import {
+  patchPremierePrefs,
+  validatePremierePrefsStructure
+} from '../electron/services/adapters/premiere';
+import {
+  patchAfterEffectsPrefs,
+  validateAfterEffectsPrefsStructure
+} from '../electron/services/adapters/afterEffects';
 import { AppStore } from '../electron/services/store';
 import { BackupManager } from '../electron/services/backupManager';
 import type { DetectedApp } from '../shared/types';
@@ -174,5 +182,31 @@ describe('Compatibility engine', () => {
   it('marks uninstalled apps as unsupported', () => {
     const res = evaluateThemeCompatibility(BUILT_IN_THEMES[0], { ...baseApp, installed: false, version: null });
     expect(res.status).toBe('unsupported');
+  });
+});
+
+describe('Premiere Pro & After Effects real prefs adapters (isolated fixtures)', () => {
+  it('patches Premiere Pro XML brightness and contrast safely', () => {
+    const xml = `<PremiereData><Properties>
+      <fe.color.brightnesscc8.1>7.999999</fe.color.brightnesscc8.1>
+      <fe.appearance.usereducedcontrast>true</fe.appearance.usereducedcontrast>
+    </Properties></PremiereData>`;
+    expect(validatePremierePrefsStructure(xml).valid).toBe(true);
+    const pr = BUILT_IN_THEMES.find((t) => t.id === 'pr-timeline-crimson')!;
+    const out = patchPremierePrefs(xml, pr);
+    expect(out.modifiedKeys).toContain('fe.color.brightnesscc8.1');
+    expect(out.modifiedKeys).toContain('fe.appearance.usereducedcontrast');
+    expect(out.patchedContent).toContain('<fe.appearance.usereducedcontrast>false</fe.appearance.usereducedcontrast>');
+  });
+
+  it('patches After Effects Prefs-indep-general.txt UI Brightness safely', () => {
+    const txt = `["User Interface"]
+\t"User Interface Brightness (4) [0.0..1.0]" = "0.250000"`;
+    expect(validateAfterEffectsPrefsStructure(txt).valid).toBe(true);
+    const ae = BUILT_IN_THEMES.find((t) => t.id === 'ae-motion-violet')!;
+    const out = patchAfterEffectsPrefs(txt, ae);
+    expect(out.modifiedKeys).toContain('User Interface Brightness');
+    expect(out.brightnessFloat).toBeLessThanOrEqual(0.12);
+    expect(out.patchedContent).toContain(out.brightnessFloat.toFixed(6));
   });
 });

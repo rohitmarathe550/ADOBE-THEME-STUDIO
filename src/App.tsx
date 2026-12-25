@@ -820,6 +820,46 @@ export default function App() {
                         </button>
                       )}
 
+                      {selectedAppId === 'premiere' && (
+                        <button
+                          className="btn"
+                          onClick={async () => {
+                            if (!editorTheme) return;
+                            const res = await api.applyTheme({
+                              appId: 'premiere',
+                              themeId: editorTheme.id,
+                              mode: 'premiere-prefs',
+                              confirmed: true
+                            });
+                            await refreshState();
+                            showToast(res.message);
+                          }}
+                        >
+                          <Save size={14} />
+                          Apply Premiere Native Prefs
+                        </button>
+                      )}
+
+                      {selectedAppId === 'after-effects' && (
+                        <button
+                          className="btn"
+                          onClick={async () => {
+                            if (!editorTheme) return;
+                            const res = await api.applyTheme({
+                              appId: 'after-effects',
+                              themeId: editorTheme.id,
+                              mode: 'after-effects-prefs',
+                              confirmed: true
+                            });
+                            await refreshState();
+                            showToast(res.message);
+                          }}
+                        >
+                          <Save size={14} />
+                          Apply After Effects Native Prefs
+                        </button>
+                      )}
+
                       <button
                         className="btn"
                         onClick={async () => {

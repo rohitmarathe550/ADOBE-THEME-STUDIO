@@ -13,6 +13,16 @@ import {
   validateUIColorsStructure,
   writeFileSafely
 } from './services/adapters/photoshop';
+import {
+  findPremierePrefsFile,
+  patchPremierePrefs,
+  validatePremierePrefsStructure
+} from './services/adapters/premiere';
+import {
+  findAfterEffectsGeneralPrefsFile,
+  patchAfterEffectsPrefs,
+  validateAfterEffectsPrefsStructure
+} from './services/adapters/afterEffects';
 
 let mainWindow: BrowserWindow | null = null;
 let store: AppStore;
@@ -155,7 +165,7 @@ function registerIpcHandlers(): void {
       params: {
         appId: AdobeAppId;
         themeId: string;
-        mode: 'uxp-sync' | 'photoshop-uicolors' | 'native-guide';
+        mode: 'uxp-sync' | 'photoshop-uicolors' | 'premiere-prefs' | 'after-effects-prefs' | 'native-guide';
         confirmed: boolean;
       }
     ): ApplyResult => {
@@ -333,6 +343,128 @@ function registerIpcHandlers(): void {
               ? 'Permission denied writing inside Program Files. Close Photoshop and run Adobe Theme Studio as Administrator to apply UIColors.txt changes.'
               : `Failed to apply UIColors.txt changes: ${msg}`,
             error: msg
+          };
+        }
+      }
+
+      // Premiere Pro real native appearance prefs adapter (Documents\Adobe\Premiere Pro)
+      if (params.mode === 'premiere-prefs') {
+        const prefsFile = findPremierePrefsFile();
+        if (!prefsFile) {
+          return {
+            success: false,
+            appId: 'premiere',
+            mode: 'premiere-prefs',
+            message: 'Adobe Premiere Pro Prefs file not found. Launch Premiere Pro once to generate it.'
+          };
+        }
+        try {
+          const original = fs.readFileSync(prefsFile, 'utf-8');
+          const check = validatePremierePrefsStructure(original);
+          if (!check.valid) {
+            return { success: false, appId: 'premiere', mode: 'premiere-prefs', message: check.reason || 'Invalid Premiere Prefs XML.' };
+          }
+          let backupId: string | undefined;
+          if (settings.autoBackupBeforeApply) {
+            const b = backupManager.createFileBackup({
+              appId: 'premiere',
+              appName: 'Adobe Premiere Pro',
+              targetPath: prefsFile,
+              adapterType: 'premiere-profile',
+              description: `Auto-backup before applying "${theme.name}" brightness/contrast`,
+              metadata: { themeId: theme.id, themeName: theme.name }
+            });
+            backupId = b.id;
+          }
+          const patched = patchPremierePrefs(original, theme);
+          if (patched.modifiedKeys.length === 0) {
+            return {
+              success: false,
+              appId: 'premiere',
+              mode: 'premiere-prefs',
+              backupId,
+              message: 'Appearance brightness keys were not present in this Premiere Pro Prefs file.'
+            };
+          }
+          fs.writeFileSync(prefsFile, patched.patchedContent, 'utf-8');
+          store.updateSettings({ activeThemeIdByApp: { ...settings.activeThemeIdByApp, premiere: theme.id } });
+          store.addLog('success', 'adapter', `Applied "${theme.name}" to Premiere Pro prefs (brightness=${patched.brightnessValue.toFixed(1)}, reducedContrast=${patched.reducedContrast}).`);
+          return {
+            success: true,
+            appId: 'premiere',
+            mode: 'premiere-prefs',
+            backupId,
+            verified: true,
+            requiresRestart: true,
+            message: `Updated ${patched.modifiedKeys.join(', ')} in Premiere Pro Prefs (brightness ${patched.brightnessValue.toFixed(1)}). Restart Premiere Pro to see it!`
+          };
+        } catch (err) {
+          return {
+            success: false,
+            appId: 'premiere',
+            mode: 'premiere-prefs',
+            message: `Failed to update Premiere Pro Prefs: ${err instanceof Error ? err.message : String(err)}`
+          };
+        }
+      }
+
+      // After Effects real native appearance prefs adapter (%APPDATA%\Adobe\After Effects)
+      if (params.mode === 'after-effects-prefs') {
+        const prefsFile = findAfterEffectsGeneralPrefsFile();
+        if (!prefsFile) {
+          return {
+            success: false,
+            appId: 'after-effects',
+            mode: 'after-effects-prefs',
+            message: 'After Effects Prefs-indep-general.txt not found. Launch After Effects once to generate it.'
+          };
+        }
+        try {
+          const original = fs.readFileSync(prefsFile, 'utf-8');
+          const check = validateAfterEffectsPrefsStructure(original);
+          if (!check.valid) {
+            return { success: false, appId: 'after-effects', mode: 'after-effects-prefs', message: check.reason || 'Invalid After Effects prefs file.' };
+          }
+          let backupId: string | undefined;
+          if (settings.autoBackupBeforeApply) {
+            const b = backupManager.createFileBackup({
+              appId: 'after-effects',
+              appName: 'Adobe After Effects',
+              targetPath: prefsFile,
+              adapterType: 'after-effects-prefs',
+              description: `Auto-backup before applying "${theme.name}" UI brightness`,
+              metadata: { themeId: theme.id, themeName: theme.name }
+            });
+            backupId = b.id;
+          }
+          const patched = patchAfterEffectsPrefs(original, theme);
+          if (patched.modifiedKeys.length === 0) {
+            return {
+              success: false,
+              appId: 'after-effects',
+              mode: 'after-effects-prefs',
+              backupId,
+              message: 'User Interface Brightness key was not found in After Effects Prefs-indep-general.txt.'
+            };
+          }
+          fs.writeFileSync(prefsFile, patched.patchedContent, 'utf-8');
+          store.updateSettings({ activeThemeIdByApp: { ...settings.activeThemeIdByApp, 'after-effects': theme.id } });
+          store.addLog('success', 'adapter', `Applied "${theme.name}" UI brightness (${patched.brightnessFloat}) to After Effects prefs.`);
+          return {
+            success: true,
+            appId: 'after-effects',
+            mode: 'after-effects-prefs',
+            backupId,
+            verified: true,
+            requiresRestart: true,
+            message: `Updated UI Brightness to ${patched.brightnessFloat} in After Effects Prefs. Restart After Effects to see it!`
+          };
+        } catch (err) {
+          return {
+            success: false,
+            appId: 'after-effects',
+            mode: 'after-effects-prefs',
+            message: `Failed to update After Effects Prefs: ${err instanceof Error ? err.message : String(err)}`
           };
         }
       }

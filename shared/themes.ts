@@ -1,0 +1,500 @@
+import { THEME_SCHEMA_VERSION } from './schema';
+import type { AdobeAppId, ThemeCompatibilityRule, ThemeDefinition } from './types';
+
+const COMPATIBILITY_PS: ThemeCompatibilityRule[] = [
+  {
+    appId: 'photoshop',
+    minVersion: '24.0',
+    maxTestedVersion: '27.6',
+    requiredUxpVersion: '7.0',
+    status: 'compatible',
+    supportedFeatures: [
+      'UIColors.txt Full Accent + Background Engine (95+ keys)',
+      'UXP Companion Panel Sync (Offline Local)',
+      'Native Theme Switch (.jsx Script)'
+    ],
+    unsupportedFeatures: ['Live host UI recoloring without restart']
+  }
+];
+
+const COMPATIBILITY_PR: ThemeCompatibilityRule[] = [
+  {
+    appId: 'premiere',
+    minVersion: '25.0',
+    maxTestedVersion: '26.2.2',
+    requiredUxpVersion: '8.0',
+    status: 'partially_compatible',
+    supportedFeatures: ['UXP Companion Panel Sync (Offline Local)', 'Theme Profile & Preview'],
+    unsupportedFeatures: ['Arbitrary native host UI recoloring']
+  }
+];
+
+const COMPATIBILITY_AE: ThemeCompatibilityRule[] = [
+  {
+    appId: 'after-effects',
+    minVersion: '26.0',
+    maxTestedVersion: '26.0',
+    requiredUxpVersion: '9.4',
+    status: 'not_tested',
+    supportedFeatures: ['Theme Profile & Preview', 'Prefs.txt Safe Inspection'],
+    unsupportedFeatures: ['Third-party UXP Panel (AE Beta 27.1+ required)', 'Full host UI recoloring']
+  }
+];
+
+const ALL_COMPATIBILITY: ThemeCompatibilityRule[] = [
+  ...COMPATIBILITY_PS,
+  ...COMPATIBILITY_PR,
+  ...COMPATIBILITY_AE
+];
+
+const BUILT_IN_TS = '2026-12-25T00:00:00.000Z';
+
+function makeTheme(
+  id: string,
+  name: string,
+  description: string,
+  category: ThemeDefinition['category'],
+  nativeBaseMode: ThemeDefinition['nativeBaseMode'],
+  supportedApps: AdobeAppId[],
+  palette: ThemeDefinition['palette']
+): ThemeDefinition {
+  const compat =
+    supportedApps.length === 1
+      ? supportedApps[0] === 'photoshop'
+        ? COMPATIBILITY_PS
+        : supportedApps[0] === 'premiere'
+        ? COMPATIBILITY_PR
+        : COMPATIBILITY_AE
+      : ALL_COMPATIBILITY;
+
+  return {
+    id,
+    schemaVersion: THEME_SCHEMA_VERSION,
+    name,
+    description,
+    author: 'Adobe Theme Studio',
+    version: '2.0.0',
+    category,
+    isBuiltIn: true,
+    nativeBaseMode,
+    supportedApps,
+    palette,
+    compatibility: compat,
+    createdAt: BUILT_IN_TS,
+    updatedAt: BUILT_IN_TS
+  };
+}
+
+/**
+ * Curated helper to build crisp dark + colored-accent presets like the
+ * classic pro Photoshop accent packs (with customizable background color!).
+ */
+function accentPalette(opts: {
+  bg: string;
+  panel: string;
+  secondary: string;
+  text?: string;
+  muted?: string;
+  accent: string;
+  highlight: string;
+  selection: string;
+  active: string;
+  hover: string;
+  buttonBg: string;
+}): ThemeDefinition['palette'] {
+  return {
+    mainBackground: opts.bg,
+    secondaryBackground: opts.secondary,
+    panelBackground: opts.panel,
+    toolbarBackground: opts.secondary,
+    sidebarBackground: opts.bg,
+    textColor: opts.text ?? '#FFFFFF',
+    secondaryTextColor: opts.muted ?? '#D1D5DB',
+    accentColor: opts.accent,
+    selectionColor: opts.selection,
+    highlightColor: opts.highlight,
+    borderColor: opts.accent,
+    buttonBackground: opts.buttonBg,
+    buttonText: opts.text ?? '#FFFFFF',
+    hoverColor: opts.hover,
+    activeColor: opts.active,
+    inputBackground: opts.bg,
+    scrollbarColor: opts.accent
+  };
+}
+
+export const BUILT_IN_THEMES: ThemeDefinition[] = [
+  // =========================================================
+  // PHOTOSHOP PRESETS (Reference-style crisp UI accents + BG)
+  // =========================================================
+  makeTheme(
+    'ps-neon-red',
+    'PS • Red & Obsidian',
+    'Deepest black canvas, pure white text, crisp neon-red outlines, buttons, tabs, and scrollbars.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#060608',
+      secondary: '#0E0E12',
+      panel: '#121216',
+      accent: '#FF2442',
+      highlight: '#FF5C72',
+      selection: '#590D18',
+      active: '#D91432',
+      hover: '#360B12',
+      buttonBg: '#1C0D10'
+    })
+  ),
+  makeTheme(
+    'ps-cyber-cyan',
+    'PS • Cyber Cyan',
+    'Dark charcoal Photoshop UI with electric cyan button strokes, active icons, and scrollbar.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#101214',
+      secondary: '#181C20',
+      panel: '#1E2227',
+      accent: '#00E5D1',
+      highlight: '#63FFF1',
+      selection: '#0B4A45',
+      active: '#00BFA5',
+      hover: '#123836',
+      buttonBg: '#162526'
+    })
+  ),
+  makeTheme(
+    'ps-mint-pulse',
+    'PS • Mint Pulse',
+    'Neutral dark canvas paired with vibrant mint-green outlines, inputs, and active highlights.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#101311',
+      secondary: '#171C19',
+      panel: '#1D221F',
+      accent: '#6EE787',
+      highlight: '#A7F3B5',
+      selection: '#1A4726',
+      active: '#3FB950',
+      hover: '#16351E',
+      buttonBg: '#18241C'
+    })
+  ),
+  makeTheme(
+    'ps-amber-gold',
+    'PS • Amber Gold',
+    'Pro studio dark charcoal with bold amber-gold strokes, focus rings, and Pathfinder fills.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#12110E',
+      secondary: '#1A1814',
+      panel: '#221F1A',
+      accent: '#FFB020',
+      highlight: '#FFD166',
+      selection: '#52360A',
+      active: '#E09100',
+      hover: '#3B280A',
+      buttonBg: '#261F13'
+    })
+  ),
+  makeTheme(
+    'ps-electric-violet',
+    'PS • Electric Violet',
+    'Deep slate Photoshop panels energized with bright violet strokes and active icons.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#100D17',
+      secondary: '#181324',
+      panel: '#201930',
+      accent: '#9D4EDD',
+      highlight: '#C77DFF',
+      selection: '#3C1B63',
+      active: '#7B2CBF',
+      hover: '#2B1645',
+      buttonBg: '#231736'
+    })
+  ),
+  makeTheme(
+    'ps-navy-red',
+    'PS • Midnight Navy + Red',
+    'Custom deep midnight-blue background with sharp crimson-red UI controls.',
+    'dark',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#09111F',
+      secondary: '#0F1A2E',
+      panel: '#132038',
+      accent: '#FF2E4D',
+      highlight: '#FF6B81',
+      selection: '#4D1422',
+      active: '#E11D48',
+      hover: '#2D1420',
+      buttonBg: '#192236'
+    })
+  ),
+
+  // =========================================================
+  // PREMIERE PRO PRESETS
+  // =========================================================
+  makeTheme(
+    'pr-timeline-crimson',
+    'PR • Timeline Crimson',
+    'High-contrast dark editing suite with crimson playhead & companion panel accents.',
+    'vibrant',
+    'darkest',
+    ['premiere'],
+    accentPalette({
+      bg: '#09090B',
+      secondary: '#111114',
+      panel: '#18181C',
+      accent: '#EF233C',
+      highlight: '#FF6B7D',
+      selection: '#4F1019',
+      active: '#D90429',
+      hover: '#331016',
+      buttonBg: '#1F1517'
+    })
+  ),
+  makeTheme(
+    'pr-cinema-teal',
+    'PR • Cinema Teal',
+    'Teal-and-graphite color grading vibe tailored for Premiere Pro UXP panels.',
+    'dark',
+    'darkest',
+    ['premiere'],
+    accentPalette({
+      bg: '#0A1214',
+      secondary: '#111D21',
+      panel: '#16252B',
+      accent: '#14B8A6',
+      highlight: '#5EEAD4',
+      selection: '#11423F',
+      active: '#0D9488',
+      hover: '#123331',
+      buttonBg: '#182C30'
+    })
+  ),
+  makeTheme(
+    'pr-broadcast-blue',
+    'PR • Broadcast Blue',
+    'Clean Adobe-native blue accent profile with ultra-dark slate surround.',
+    'dark',
+    'dark',
+    ['premiere'],
+    accentPalette({
+      bg: '#0B0F17',
+      secondary: '#121826',
+      panel: '#182033',
+      accent: '#3B82F6',
+      highlight: '#60A5FA',
+      selection: '#1E3A5F',
+      active: '#2563EB',
+      hover: '#192E4A',
+      buttonBg: '#1E293B'
+    })
+  ),
+  makeTheme(
+    'pr-studio-amber',
+    'PR • Studio Amber',
+    'Warm amber timeline aesthetic inspired by theatrical mastering rooms.',
+    'minimal',
+    'darkest',
+    ['premiere'],
+    accentPalette({
+      bg: '#100E0B',
+      secondary: '#181510',
+      panel: '#201C16',
+      accent: '#F59E0B',
+      highlight: '#FCD34D',
+      selection: '#4D3208',
+      active: '#D97706',
+      hover: '#33230A',
+      buttonBg: '#262017'
+    })
+  ),
+
+  // =========================================================
+  // AFTER EFFECTS PRESETS
+  // =========================================================
+  makeTheme(
+    'ae-motion-violet',
+    'AE • Motion Violet',
+    'Signature After Effects deep-indigo canvas with vivid electric-purple keyframes.',
+    'vibrant',
+    'darkest',
+    ['after-effects'],
+    accentPalette({
+      bg: '#0A0814',
+      secondary: '#120E24',
+      panel: '#191430',
+      accent: '#A855F7',
+      highlight: '#D8B4FE',
+      selection: '#3B1B66',
+      active: '#9333EA',
+      hover: '#2B154A',
+      buttonBg: '#221A3D'
+    })
+  ),
+  makeTheme(
+    'ae-keyframe-cyan',
+    'AE • Keyframe Cyan',
+    'Sharp neon-cyan motion graphics profile with zero-glare obsidian backing.',
+    'vibrant',
+    'darkest',
+    ['after-effects'],
+    accentPalette({
+      bg: '#070C10',
+      secondary: '#0E171E',
+      panel: '#14202A',
+      accent: '#22D3EE',
+      highlight: '#67E8F9',
+      selection: '#12424F',
+      active: '#06B6D4',
+      hover: '#10313A',
+      buttonBg: '#162833'
+    })
+  ),
+  makeTheme(
+    'ae-render-red',
+    'AE • Render Red',
+    'Aggressive red & black VFX workspace designed for crisp contrast.',
+    'vibrant',
+    'darkest',
+    ['after-effects'],
+    accentPalette({
+      bg: '#080607',
+      secondary: '#120D0F',
+      panel: '#191215',
+      accent: '#FF1F3D',
+      highlight: '#FF6B81',
+      selection: '#520E19',
+      active: '#E11D48',
+      hover: '#330B12',
+      buttonBg: '#211316'
+    })
+  ),
+  makeTheme(
+    'ae-comp-emerald',
+    'AE • Comp Emerald',
+    'Calm emerald expression-editor palette with rich charcoal panel depth.',
+    'dark',
+    'darkest',
+    ['after-effects'],
+    accentPalette({
+      bg: '#07100D',
+      secondary: '#0E1C17',
+      panel: '#142620',
+      accent: '#10B981',
+      highlight: '#6EE7B7',
+      selection: '#114232',
+      active: '#059669',
+      hover: '#113026',
+      buttonBg: '#162E26'
+    })
+  ),
+
+  // =========================================================
+  // UNIVERSAL PRESETS (All 3 Apps)
+  // =========================================================
+  makeTheme(
+    'midnight-black',
+    'Midnight Black',
+    'Balanced slate-black universal studio theme with crisp blue focus accents.',
+    'dark',
+    'darkest',
+    ['photoshop', 'premiere', 'after-effects'],
+    accentPalette({
+      bg: '#0C0E12',
+      secondary: '#13161C',
+      panel: '#181C24',
+      accent: '#3B82F6',
+      highlight: '#60A5FA',
+      selection: '#1E3A5F',
+      active: '#2563EB',
+      hover: '#1E2D45',
+      buttonBg: '#202632'
+    })
+  ),
+  makeTheme(
+    'pure-amoled',
+    'Pure AMOLED',
+    'True #000000 OLED black canvas with pure white typography and subtle grey borders.',
+    'minimal',
+    'darkest',
+    ['photoshop', 'premiere', 'after-effects'],
+    accentPalette({
+      bg: '#000000',
+      secondary: '#08080A',
+      panel: '#0D0D10',
+      accent: '#71717A',
+      highlight: '#FFFFFF',
+      selection: '#27272A',
+      active: '#52525B',
+      hover: '#1E1E22',
+      buttonBg: '#141418'
+    })
+  ),
+  makeTheme(
+    'classic-adobe-dark',
+    'Classic Adobe Dark',
+    'Faithful Creative Cloud charcoal neutral palette with Spectrum blue accents.',
+    'dark',
+    'dark',
+    ['photoshop', 'premiere', 'after-effects'],
+    {
+      mainBackground: '#1E1E1E',
+      secondaryBackground: '#252525',
+      panelBackground: '#2C2C2C',
+      toolbarBackground: '#232323',
+      sidebarBackground: '#242424',
+      textColor: '#E8E8E8',
+      secondaryTextColor: '#9E9E9E',
+      accentColor: '#1473E6',
+      selectionColor: '#1D4473',
+      highlightColor: '#378EF0',
+      borderColor: '#3A3A3A',
+      buttonBackground: '#363636',
+      buttonText: '#F5F5F5',
+      hoverColor: '#424242',
+      activeColor: '#0D66D0',
+      inputBackground: '#191919',
+      scrollbarColor: '#4D4D4D'
+    }
+  ),
+  makeTheme(
+    'light-studio',
+    'Light Studio',
+    'Clean daylight workspace for bright rooms and editorial typography.',
+    'light',
+    'lightest',
+    ['photoshop', 'premiere', 'after-effects'],
+    {
+      mainBackground: '#EAECEF',
+      secondaryBackground: '#F2F4F7',
+      panelBackground: '#FFFFFF',
+      toolbarBackground: '#E4E7EC',
+      sidebarBackground: '#EEF0F4',
+      textColor: '#181C23',
+      secondaryTextColor: '#5B6472',
+      accentColor: '#E11D48',
+      selectionColor: '#FFE4E6',
+      highlightColor: '#F43F5E',
+      borderColor: '#D0D5DD',
+      buttonBackground: '#F2F4F7',
+      buttonText: '#181C23',
+      hoverColor: '#E4E7EC',
+      activeColor: '#FECDD3',
+      inputBackground: '#FFFFFF',
+      scrollbarColor: '#B8C0CC'
+    }
+  )
+];

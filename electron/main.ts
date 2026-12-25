@@ -1,0 +1,432 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
+import { validateTheme } from '../shared/schema';
+import type { AdobeAppId, AppSettings, ApplyResult, ThemeDefinition } from '../shared/types';
+import { AppStore } from './services/store';
+import { BackupManager, sha256Text } from './services/backupManager';
+import { detectAdobeApplications } from './services/detector';
+import { ThemeSyncServer } from './services/syncServer';
+import {
+  getPhotoshopExtendScriptForNativeTheme,
+  patchPhotoshopUIColors,
+  validateUIColorsStructure,
+  writeFileSafely
+} from './services/adapters/photoshop';
+
+let mainWindow: BrowserWindow | null = null;
+let store: AppStore;
+let backupManager: BackupManager;
+let syncServer: ThemeSyncServer;
+
+function getUxpPanelsDir(): string {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, 'app.asar', 'uxp-panels');
+  }
+  return path.join(app.getAppPath(), 'uxp-panels');
+}
+
+function createWindow(): void {
+  mainWindow = new BrowserWindow({
+    width: 1380,
+    height: 860,
+    minWidth: 1080,
+    minHeight: 700,
+    backgroundColor: '#121316',
+    title: 'Adobe Theme Studio',
+    autoHideMenuBar: true,
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: false
+    }
+  });
+
+  const devUrl = process.env.VITE_DEV_SERVER_URL;
+  if (devUrl) {
+    mainWindow.loadURL(devUrl);
+  } else {
+    mainWindow.loadFile(path.join(app.getAppPath(), 'dist', 'index.html'));
+  }
+
+  mainWindow.on('closed', () => {
+    mainWindow = null;
+  });
+}
+
+function registerIpcHandlers(): void {
+  ipcMain.handle('app:get-state', () => {
+    const data = store.getData();
+    return {
+      themes: data.themes,
+      settings: data.settings,
+      backups: data.backups,
+      logs: data.logs,
+      syncServerRunning: syncServer.isRunning(),
+      syncServerUrl: syncServer.getUrl(),
+      syncClientsCount: syncServer.getActiveClientCount()
+    };
+  });
+
+  ipcMain.handle('apps:detect', () => {
+    const apps = detectAdobeApplications(store.getSettings().customInstallPaths);
+    const installedCount = apps.filter((a) => a.installed).length;
+    store.addLog('info', 'detection', `Scanned Adobe apps: ${installedCount}/3 detected.`);
+    return apps;
+  });
+
+  ipcMain.handle('theme:save', (_e, theme: ThemeDefinition) => {
+    const validation = validateTheme(theme);
+    if (!validation.valid) {
+      throw new Error(`Invalid theme: ${validation.errors.join(' ')}`);
+    }
+    const saved = store.saveTheme(theme);
+    store.addRecentTheme(saved.id);
+    store.addLog('success', 'theme', `Saved theme "${saved.name}" (${saved.id})`);
+    return saved;
+  });
+
+  ipcMain.handle('theme:delete', (_e, id: string) => {
+    const ok = store.deleteTheme(id);
+    if (ok) {
+      store.addLog('info', 'theme', `Deleted custom theme "${id}"`);
+    }
+    return ok;
+  });
+
+  ipcMain.handle('theme:export', async (_e, theme: ThemeDefinition) => {
+    const safeName = theme.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const result = await dialog.showSaveDialog({
+      title: 'Export Adobe Theme Studio JSON',
+      defaultPath: `${safeName}.theme.json`,
+      filters: [{ name: 'Theme JSON', extensions: ['json'] }]
+    });
+    if (result.canceled || !result.filePath) {
+      return { success: false };
+    }
+    try {
+      fs.writeFileSync(result.filePath, JSON.stringify(theme, null, 2), 'utf-8');
+      store.addLog('success', 'theme', `Exported theme "${theme.name}"`, result.filePath);
+      return { success: true, filePath: result.filePath };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      return { success: false, error: msg };
+    }
+  });
+
+  ipcMain.handle('theme:import', async () => {
+    const result = await dialog.showOpenDialog({
+      title: 'Import Adobe Theme Studio JSON',
+      properties: ['openFile'],
+      filters: [{ name: 'Theme JSON', extensions: ['json'] }]
+    });
+    if (result.canceled || !result.filePaths[0]) {
+      return { success: false };
+    }
+    try {
+      const raw = fs.readFileSync(result.filePaths[0], 'utf-8');
+      const parsed = JSON.parse(raw) as ThemeDefinition;
+      const validation = validateTheme(parsed);
+      if (!validation.valid) {
+        return { success: false, error: validation.errors.join(' ') };
+      }
+      const imported: ThemeDefinition = {
+        ...parsed,
+        id: `${parsed.id}-imported-${Date.now().toString(36)}`,
+        isBuiltIn: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      const saved = store.saveTheme(imported);
+      store.addLog('success', 'theme', `Imported theme "${saved.name}"`, result.filePaths[0]);
+      return { success: true, theme: saved };
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      store.addLog('error', 'theme', 'Failed to import theme JSON', msg);
+      return { success: false, error: msg };
+    }
+  });
+
+  ipcMain.handle(
+    'theme:apply',
+    (
+      _e,
+      params: {
+        appId: AdobeAppId;
+        themeId: string;
+        mode: 'uxp-sync' | 'photoshop-uicolors' | 'native-guide';
+        confirmed: boolean;
+      }
+    ): ApplyResult => {
+      const theme = store.getThemes().find((t) => t.id === params.themeId);
+      if (!theme) {
+        return {
+          success: false,
+          appId: params.appId,
+          mode: params.mode,
+          message: 'Selected theme was not found.'
+        };
+      }
+
+      const settings = store.getSettings();
+      const detectedApps = detectAdobeApplications(settings.customInstallPaths);
+      const targetApp = detectedApps.find((a) => a.id === params.appId);
+
+      if (params.mode === 'uxp-sync') {
+        store.updateSettings({
+          activeThemeIdByApp: {
+            ...settings.activeThemeIdByApp,
+            [params.appId]: theme.id
+          }
+        });
+        store.addRecentTheme(theme.id);
+        store.addLog('success', 'sync', `Set active UXP sync theme for ${params.appId}: "${theme.name}"`);
+        return {
+          success: true,
+          appId: params.appId,
+          mode: 'uxp-sync',
+          verified: true,
+          message: `"${theme.name}" is now active on the local UXP Sync Server (${syncServer.getUrl()}/active-theme?app=${params.appId}). Open the companion UXP panel to see it live.`
+        };
+      }
+
+      if (params.mode === 'native-guide') {
+        store.updateSettings({
+          activeThemeIdByApp: {
+            ...settings.activeThemeIdByApp,
+            [params.appId]: theme.id
+          }
+        });
+        store.addRecentTheme(theme.id);
+        return {
+          success: true,
+          appId: params.appId,
+          mode: 'native-guide',
+          message: `Profile "${theme.name}" saved for ${params.appId}. Recommended native base mode: "${theme.nativeBaseMode}".`
+        };
+      }
+
+      // Experimental Photoshop UIColors.txt adapter
+      if (params.mode === 'photoshop-uicolors') {
+        if (!params.confirmed) {
+          return {
+            success: false,
+            appId: params.appId,
+            mode: params.mode,
+            message: 'Explicit user confirmation is required before modifying UIColors.txt.'
+          };
+        }
+
+        if (!targetApp?.installed || !targetApp.experimentalAdapterPath) {
+          return {
+            success: false,
+            appId: params.appId,
+            mode: params.mode,
+            message: 'Photoshop Required\\UIColors.txt was not found on this machine.'
+          };
+        }
+
+        const uiColorsPath = targetApp.experimentalAdapterPath;
+        let originalContent: string;
+        try {
+          originalContent = fs.readFileSync(uiColorsPath, 'utf-8');
+        } catch (err) {
+          return {
+            success: false,
+            appId: params.appId,
+            mode: params.mode,
+            message: 'Unable to read Photoshop UIColors.txt.',
+            error: err instanceof Error ? err.message : String(err)
+          };
+        }
+
+        const structCheck = validateUIColorsStructure(originalContent);
+        if (!structCheck.valid) {
+          return {
+            success: false,
+            appId: params.appId,
+            mode: params.mode,
+            message: 'Validation failed before writing UIColors.txt.',
+            error: structCheck.reason
+          };
+        }
+
+        // Check write permission before creating backup so failed attempts don't pile up duplicate backups
+        try {
+          fs.accessSync(uiColorsPath, fs.constants.W_OK);
+        } catch (permErr) {
+          const permMsg = permErr instanceof Error ? permErr.message : String(permErr);
+          store.addLog('warn', 'adapter', 'Administrator permission required for Photoshop UIColors.txt', permMsg);
+          return {
+            success: false,
+            appId: 'photoshop',
+            mode: 'photoshop-uicolors',
+            requiresAdmin: true,
+            message: 'Permission denied writing inside Program Files. Close Photoshop and restart Adobe Theme Studio as Administrator to apply UIColors.txt changes.',
+            error: permMsg
+          };
+        }
+
+        let backupId: string | undefined;
+        try {
+          if (settings.autoBackupBeforeApply) {
+            const backup = backupManager.createFileBackup({
+              appId: 'photoshop',
+              appName: targetApp.name,
+              targetPath: uiColorsPath,
+              adapterType: 'photoshop-uicolors',
+              description: `Auto-backup before applying "${theme.name}" (${theme.nativeBaseMode})`,
+              metadata: { themeId: theme.id, themeName: theme.name }
+            });
+            backupId = backup.id;
+          }
+
+          const patched = patchPhotoshopUIColors(originalContent, theme);
+          const postCheck = validateUIColorsStructure(patched.patchedContent);
+          if (!postCheck.valid) {
+            throw new Error(`Post-patch validation failed: ${postCheck.reason}`);
+          }
+
+          writeFileSafely(uiColorsPath, patched.patchedContent);
+
+          const verifyText = fs.readFileSync(uiColorsPath, 'utf-8');
+          const appliedChecksum = sha256Text(verifyText);
+          if (backupId) {
+            store.updateBackup(backupId, { appliedChecksum });
+          }
+
+          store.updateSettings({
+            activeThemeIdByApp: {
+              ...settings.activeThemeIdByApp,
+              photoshop: theme.id
+            }
+          });
+          store.addRecentTheme(theme.id);
+          store.addLog(
+            'success',
+            'adapter',
+            `Applied "${theme.name}" to Photoshop UIColors.txt (${patched.modifiedKeys.length} keys updated).`
+          );
+
+          return {
+            success: true,
+            appId: 'photoshop',
+            mode: 'photoshop-uicolors',
+            backupId,
+            verified: true,
+            requiresRestart: true,
+            message: `Updated ${patched.modifiedKeys.length} color keys in UIColors.txt (${patched.skippedKeys.length} optional keys skipped). Restart Photoshop to view changes.`
+          };
+        } catch (err) {
+          const code = (err as NodeJS.ErrnoException)?.code;
+          const msg = err instanceof Error ? err.message : String(err);
+          const isPerm = code === 'EACCES' || code === 'EPERM';
+          store.addLog('error', 'adapter', 'Failed to apply Photoshop UIColors.txt adapter', msg);
+          return {
+            success: false,
+            appId: 'photoshop',
+            mode: 'photoshop-uicolors',
+            backupId,
+            requiresAdmin: isPerm,
+            message: isPerm
+              ? 'Permission denied writing inside Program Files. Close Photoshop and run Adobe Theme Studio as Administrator to apply UIColors.txt changes.'
+              : `Failed to apply UIColors.txt changes: ${msg}`,
+            error: msg
+          };
+        }
+      }
+
+      return {
+        success: false,
+        appId: params.appId,
+        mode: params.mode,
+        message: 'Unsupported apply mode.'
+      };
+    }
+  );
+
+  ipcMain.handle('photoshop:native-script', (_e, mode: ThemeDefinition['nativeBaseMode']) =>
+    getPhotoshopExtendScriptForNativeTheme(mode)
+  );
+
+  ipcMain.handle('backup:restore', (_e, backupId: string) => backupManager.restoreBackup(backupId));
+
+  ipcMain.handle('backup:delete', (_e, backupId: string) => backupManager.deleteBackup(backupId));
+
+  ipcMain.handle('backup:restore-all', () => {
+    const active = store.getBackups().filter((b) => b.status === 'active');
+    let restored = 0;
+    let failed = 0;
+    const messages: string[] = [];
+    for (const entry of active) {
+      const res = backupManager.restoreBackup(entry.id);
+      if (res.success) restored++;
+      else failed++;
+      messages.push(res.message);
+    }
+    return { restored, failed, messages };
+  });
+
+  ipcMain.handle('settings:update', async (_e, patch: Partial<AppSettings>) => {
+    const updated = store.updateSettings(patch);
+    if (patch.syncServerEnabled !== undefined) {
+      if (patch.syncServerEnabled && !syncServer.isRunning()) {
+        await syncServer.start(updated.syncServerPort).catch(() => undefined);
+      } else if (!patch.syncServerEnabled && syncServer.isRunning()) {
+        await syncServer.stop();
+      }
+    }
+    return updated;
+  });
+
+  ipcMain.handle('logs:clear', () => {
+    store.clearLogs();
+  });
+
+  ipcMain.handle('dialog:select-folder', async () => {
+    const res = await dialog.showOpenDialog({ properties: ['openDirectory'] });
+    return res.canceled || !res.filePaths[0] ? null : res.filePaths[0];
+  });
+
+  ipcMain.handle('shell:open-path', (_e, targetPath: string) => shell.openPath(targetPath));
+
+  ipcMain.handle('uxp:get-path', () => getUxpPanelsDir());
+
+  ipcMain.handle('sync:toggle', async (_e, enabled: boolean) => {
+    const settings = store.updateSettings({ syncServerEnabled: enabled });
+    if (enabled && !syncServer.isRunning()) {
+      await syncServer.start(settings.syncServerPort);
+    } else if (!enabled && syncServer.isRunning()) {
+      await syncServer.stop();
+    }
+    return { running: syncServer.isRunning(), url: syncServer.getUrl() };
+  });
+}
+
+app.whenReady().then(async () => {
+  store = new AppStore(app.getPath('userData'));
+  backupManager = new BackupManager(store);
+  syncServer = new ThemeSyncServer(store);
+
+  registerIpcHandlers();
+
+  if (store.getSettings().syncServerEnabled) {
+    await syncServer.start(store.getSettings().syncServerPort).catch(() => undefined);
+  }
+
+  createWindow();
+
+  app.on('activate', () => {
+    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  });
+});
+
+app.on('window-all-closed', async () => {
+  if (syncServer) {
+    await syncServer.stop();
+  }
+  if (process.platform !== 'darwin') {
+    app.quit();
+  }
+});

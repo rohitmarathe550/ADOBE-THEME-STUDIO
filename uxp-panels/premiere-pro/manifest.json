@@ -1,0 +1,28 @@
+{
+  "id": "com.community.adobethemestudio.premiere",
+  "name": "Adobe Theme Studio (Premiere Pro)",
+  "version": "1.0.0",
+  "main": "index.html",
+  "manifestVersion": 5,
+  "host": [
+    {
+      "app": "premierepro",
+      "minVersion": "25.0.0"
+    }
+  ],
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "themeStudioPanel",
+      "label": { "default": "Theme Studio" },
+      "minimumSize": { "width": 240, "height": 320 },
+      "maximumSize": { "width": 600, "height": 900 },
+      "preferredDockedSize": { "width": 280, "height": 420 }
+    }
+  ],
+  "requiredPermissions": {
+    "network": {
+      "domains": ["http://127.0.0.1:47291"]
+    }
+  }
+}

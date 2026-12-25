@@ -1,0 +1,28 @@
+{
+  "id": "com.community.adobethemestudio.photoshop",
+  "name": "Adobe Theme Studio (Photoshop)",
+  "version": "1.0.0",
+  "main": "index.html",
+  "manifestVersion": 5,
+  "host": [
+    {
+      "app": "PS",
+      "minVersion": "24.0.0"
+    }
+  ],
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "themeStudioPanel",
+      "label": { "default": "Theme Studio" },
+      "minimumSize": { "width": 240, "height": 320 },
+      "maximumSize": { "width": 600, "height": 900 },
+      "preferredDockedSize": { "width": 280, "height": 420 }
+    }
+  ],
+  "requiredPermissions": {
+    "network": {
+      "domains": ["http://127.0.0.1:47291"]
+    }
+  }
+}

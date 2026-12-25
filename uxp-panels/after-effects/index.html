@@ -1,0 +1,76 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Adobe Theme Studio â€” After Effects</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-app="after-effects">
+    <div class="panel">
+      <header class="panel-header">
+        <div>
+          <h1 class="title">Theme Studio</h1>
+          <p class="subtitle">After Effects Companion Panel (Beta 27.1+ Only)</p>
+        </div>
+        <span id="syncDot" class="dot" title="Sync Status"></span>
+      </header>
+
+      <section class="card">
+        <label class="row">
+          <span>Follow Host Theme</span>
+          <input id="followHost" type="checkbox" />
+        </label>
+        <label class="row">
+          <span>Auto-Sync Desktop App</span>
+          <input id="autoSync" type="checkbox" checked />
+        </label>
+        <div class="row compact">
+          <span class="muted">Active Theme:</span>
+          <strong id="activeThemeName">Host Default</strong>
+        </div>
+      </section>
+
+      <section class="card">
+        <label class="field-label" for="presetSelect">Saved Theme Preset</label>
+        <select id="presetSelect" class="input"></select>
+        <button id="syncBtn" class="btn primary">Sync Now</button>
+      </section>
+
+      <section class="card">
+        <h2 class="section-title">Custom Panel Overrides</h2>
+        <div class="color-row">
+          <label for="bgColor">Background</label>
+          <input id="bgColor" type="color" value="#171B22" />
+        </div>
+        <div class="color-row">
+          <label for="textColor">Text</label>
+          <input id="textColor" type="color" value="#E6EAF2" />
+        </div>
+        <div class="color-row">
+          <label for="accentColor">Accent</label>
+          <input id="accentColor" type="color" value="#3B82F6" />
+        </div>
+        <div class="color-row">
+          <label for="buttonColor">Button</label>
+          <input id="buttonColor" type="color" value="#222834" />
+        </div>
+        <button id="applyCustomBtn" class="btn">Apply Overrides</button>
+      </section>
+
+      <section class="card preview-box">
+        <h2 class="section-title">Live Control Preview</h2>
+        <div class="preview-controls">
+          <input class="input" type="text" value="Composition Preset" readonly />
+          <div class="btn-row">
+            <button class="btn primary small">Primary</button>
+            <button class="btn small">Secondary</button>
+          </div>
+        </div>
+      </section>
+
+      <p id="statusMsg" class="status">Ready.</p>
+    </div>
+    <script src="index.js"></script>
+  </body>
+</html>
+

@@ -338,7 +338,7 @@ export default function App() {
           <Logo size={34} />
           <div className="brand-text">
             <h1>Adobe Theme Studio</h1>
-            <span>v2.4.0 • Local Offline</span>
+            <span>v2.5.0</span>
           </div>
         </div>
 

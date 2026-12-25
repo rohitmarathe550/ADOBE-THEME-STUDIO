@@ -473,6 +473,82 @@ export const BUILT_IN_THEMES: ThemeDefinition[] = [
     }
   ),
   makeTheme(
+    'ps-blood-crimson',
+    'PS • Blood Crimson',
+    'Pure jet-black Photoshop canvas with razor-sharp blood-red UI controls and white text.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#000000',
+      secondary: '#09090B',
+      panel: '#0E0E11',
+      accent: '#FF0000',
+      highlight: '#FF4D4D',
+      selection: '#4A0000',
+      active: '#CC0000',
+      hover: '#2B0000',
+      buttonBg: '#160606'
+    })
+  ),
+  makeTheme(
+    'ps-toxic-lime',
+    'PS • Toxic Lime',
+    'Ultra-dark studio charcoal paired with high-visibility neon-lime controls.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#0B0D09',
+      secondary: '#12150E',
+      panel: '#171B12',
+      accent: '#84CC16',
+      highlight: '#BEF264',
+      selection: '#2C420C',
+      active: '#65A30D',
+      hover: '#223309',
+      buttonBg: '#19210F'
+    })
+  ),
+  makeTheme(
+    'pr-ultra-scarlet',
+    'PR • Ultra Scarlet',
+    'Pure black & pure red timeline label palette built for high-contrast editing.',
+    'vibrant',
+    'darkest',
+    ['premiere'],
+    accentPalette({
+      bg: '#030304',
+      secondary: '#0B0B0D',
+      panel: '#111114',
+      accent: '#FF0000',
+      highlight: '#FF5252',
+      selection: '#520000',
+      active: '#CC0000',
+      hover: '#330000',
+      buttonBg: '#1A0707'
+    })
+  ),
+  makeTheme(
+    'ae-inferno-orange',
+    'AE • Inferno Orange',
+    'Darkest motion-graphics backdrop with blazing orange keyframe accents.',
+    'vibrant',
+    'darkest',
+    ['after-effects'],
+    accentPalette({
+      bg: '#0B0705',
+      secondary: '#140D09',
+      panel: '#1C120D',
+      accent: '#FF5500',
+      highlight: '#FF944D',
+      selection: '#4D1A00',
+      active: '#CC4400',
+      hover: '#331200',
+      buttonBg: '#21120B'
+    })
+  ),
+  makeTheme(
     'light-studio',
     'Light Studio',
     'Clean daylight workspace for bright rooms and editorial typography.',

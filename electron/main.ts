@@ -23,6 +23,10 @@ import {
   patchAfterEffectsPrefs,
   validateAfterEffectsPrefsStructure
 } from './services/adapters/afterEffects';
+import {
+  checkForAppUpdates,
+  downloadAndLaunchInstaller
+} from './services/updater';
 
 let mainWindow: BrowserWindow | null = null;
 let store: AppStore;
@@ -549,6 +553,25 @@ function registerIpcHandlers(): void {
       await syncServer.stop();
     }
     return { running: syncServer.isRunning(), url: syncServer.getUrl() };
+  });
+
+  ipcMain.handle('updater:check', () => checkForAppUpdates(app.getVersion()));
+
+  ipcMain.handle('updater:install', async (_e, downloadUrl: string, assetName: string) => {
+    const res = await downloadAndLaunchInstaller({
+      downloadUrl,
+      assetName,
+      onProgress: (percent) => {
+        mainWindow?.webContents.send('updater:progress', percent);
+      }
+    });
+    if (res.success) {
+      store.addLog('success', 'system', `Launched silent auto-update installer: ${assetName}`);
+      setTimeout(() => app.quit(), 800);
+    } else {
+      store.addLog('error', 'system', `Auto-update failed: ${res.message}`);
+    }
+    return res;
   });
 }
 

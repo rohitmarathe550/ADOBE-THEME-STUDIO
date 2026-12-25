@@ -103,6 +103,19 @@ export default function App() {
   const [confirmExperimental, setConfirmExperimental] = useState(false);
   const [nativeScriptModal, setNativeScriptModal] = useState<string | null>(null);
 
+  // Auto-updater state
+  const [updateInfo, setUpdateInfo] = useState<{
+    currentVersion: string;
+    latestVersion: string | null;
+    updateAvailable: boolean;
+    downloadUrl: string | null;
+    assetName: string | null;
+    releaseNotes: string;
+    error?: string;
+  } | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
+  const [updateProgress, setUpdateProgress] = useState<number | null>(null);
+
   const showToast = (msg: string) => {
     setToast(msg);
     setTimeout(() => {
@@ -133,6 +146,7 @@ export default function App() {
   };
 
   useEffect(() => {
+    const offProgress = api.onUpdateProgress((pct) => setUpdateProgress(pct));
     (async () => {
       const [s, p] = await Promise.all([api.getState(), api.getUxpPanelsPath()]);
       setState(s);
@@ -142,7 +156,12 @@ export default function App() {
         setOriginalTheme(structuredClone(s.themes[0]));
       }
       await refreshDetection();
+      // Silent background update check (never shows error if offline)
+      api.checkForUpdates().then((info) => {
+        if (!info.error) setUpdateInfo(info);
+      }).catch(() => undefined);
     })();
+    return () => offProgress();
   }, []);
 
   const loadThemeIntoEditor = (theme: ThemeDefinition) => {
@@ -319,7 +338,7 @@ export default function App() {
           <Logo size={34} />
           <div className="brand-text">
             <h1>Adobe Theme Studio</h1>
-            <span>Local Offline Edition v2.0</span>
+            <span>v2.4.0 • Local Offline</span>
           </div>
         </div>
 
@@ -365,6 +384,15 @@ export default function App() {
             </p>
           </div>
           <div className="topbar-actions">
+            {updateInfo?.updateAvailable && (
+              <button
+                className="btn btn-sm btn-primary"
+                onClick={() => setActiveTab('settings')}
+              >
+                <Download size={13} />
+                Update v{updateInfo.latestVersion}
+              </button>
+            )}
             <button className="btn btn-sm" onClick={refreshDetection} disabled={loadingApps}>
               <RefreshCw size={13} />
               {loadingApps ? 'Scanning...' : 'Refresh Detection'}
@@ -1184,6 +1212,64 @@ export default function App() {
           {/* 8. SETTINGS */}
           {activeTab === 'settings' && (
             <div className="stack" style={{ gap: 14 }}>
+              <div className="card stack">
+                <div className="row between wrap">
+                  <div>
+                    <h3 className="card-title">App Updates (GitHub Auto-Updater)</h3>
+                    <p className="card-sub">
+                      Current version: <span className="mono">v{updateInfo?.currentVersion || '2.4.0'}</span>
+                      {updateInfo?.latestVersion ? ` • Latest: v${updateInfo.latestVersion}` : ''}
+                    </p>
+                  </div>
+                  <div className="row">
+                    <button
+                      className="btn btn-sm"
+                      disabled={checkingUpdate || updateProgress !== null}
+                      onClick={async () => {
+                        setCheckingUpdate(true);
+                        try {
+                          const info = await api.checkForUpdates();
+                          setUpdateInfo(info);
+                          if (info.error) {
+                            showToast(`Update check unavailable (offline?): ${info.error}`);
+                          } else if (info.updateAvailable) {
+                            showToast(`New version v${info.latestVersion} available!`);
+                          } else {
+                            showToast(`You're on the latest version (v${info.currentVersion}).`);
+                          }
+                        } finally {
+                          setCheckingUpdate(false);
+                        }
+                      }}
+                    >
+                      <RefreshCw size={13} />
+                      {checkingUpdate ? 'Checking...' : 'Check for Updates'}
+                    </button>
+                    {updateInfo?.updateAvailable && updateInfo.downloadUrl && updateInfo.assetName && (
+                      <button
+                        className="btn btn-sm btn-primary"
+                        disabled={updateProgress !== null}
+                        onClick={async () => {
+                          setUpdateProgress(0);
+                          const res = await api.downloadAndInstallUpdate(
+                            updateInfo.downloadUrl!,
+                            updateInfo.assetName!
+                          );
+                          showToast(res.message);
+                          if (!res.success) setUpdateProgress(null);
+                        }}
+                      >
+                        <Download size={13} />
+                        {updateProgress !== null ? `Downloading ${updateProgress}%` : `Install v${updateInfo.latestVersion}`}
+                      </button>
+                    )}
+                  </div>
+                </div>
+                {updateInfo?.updateAvailable && updateInfo.releaseNotes && (
+                  <pre className="code-block" style={{ maxHeight: 150, overflowY: 'auto' }}>{updateInfo.releaseNotes}</pre>
+                )}
+              </div>
+
               <div className="card stack">
                 <h3 className="card-title">Safety & Adapter Settings</h3>
                 <label className="row between">

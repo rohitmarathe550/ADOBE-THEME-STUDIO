@@ -39,7 +39,28 @@ const api = {
   openPath: (targetPath: string): Promise<string> => ipcRenderer.invoke('shell:open-path', targetPath),
   getUxpPanelsPath: (): Promise<string> => ipcRenderer.invoke('uxp:get-path'),
   toggleSyncServer: (enabled: boolean): Promise<{ running: boolean; url: string }> =>
-    ipcRenderer.invoke('sync:toggle', enabled)
+    ipcRenderer.invoke('sync:toggle', enabled),
+  checkForUpdates: (): Promise<{
+    supported: boolean;
+    currentVersion: string;
+    latestVersion: string | null;
+    updateAvailable: boolean;
+    releaseUrl: string | null;
+    downloadUrl: string | null;
+    assetName: string | null;
+    releaseNotes: string;
+    error?: string;
+  }> => ipcRenderer.invoke('updater:check'),
+  downloadAndInstallUpdate: (downloadUrl: string, assetName: string): Promise<{
+    success: boolean;
+    filePath?: string;
+    message: string;
+  }> => ipcRenderer.invoke('updater:install', downloadUrl, assetName),
+  onUpdateProgress: (cb: (percent: number) => void): (() => void) => {
+    const handler = (_e: Electron.IpcRendererEvent, percent: number) => cb(percent);
+    ipcRenderer.on('updater:progress', handler);
+    return () => ipcRenderer.removeListener('updater:progress', handler);
+  }
 };
 
 contextBridge.exposeInMainWorld('adobeThemeStudio', api);

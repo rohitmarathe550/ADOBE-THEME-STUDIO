@@ -45,8 +45,8 @@ describe('Color utilities', () => {
 });
 
 describe('Theme schema and built-in library', () => {
-  it('ships 36 valid built-in original themes', () => {
-    expect(BUILT_IN_THEMES).toHaveLength(36);
+  it('ships 48 valid built-in original themes', () => {
+    expect(BUILT_IN_THEMES).toHaveLength(48);
     for (const theme of BUILT_IN_THEMES) {
       const res = validateTheme(theme);
       expect(res.valid, `${theme.name}: ${res.errors.join(', ')}`).toBe(true);

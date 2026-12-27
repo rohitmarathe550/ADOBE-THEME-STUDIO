@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArchiveRestore,
+  Bell,
   ChevronLeft,
   ChevronRight,
   Copy,
@@ -125,6 +126,7 @@ export default function App() {
   const [loadingApps, setLoadingApps] = useState(false);
   const [psWritable, setPsWritable] = useState<boolean | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
 
   // Theme Studio editor state
   const [selectedAppId, setSelectedAppId] = useState<AdobeAppId>('photoshop');
@@ -392,35 +394,96 @@ export default function App() {
     <div className="app-shell">
       <div className="ambient-aurora" />
 
-      {/* Custom Frameless Titlebar */}
+      {/* Custom Frameless Titlebar — Search & Notification Bell on Top-Right */}
       <header className="titlebar">
         <div className="titlebar-brand">
           <Logo size={24} />
           <strong>ADOBE THEME STUDIO</strong>
-          <span className="version-chip">v3.0.0</span>
+          <span className="version-chip">v4.0.0</span>
         </div>
 
-        <button className="titlebar-search" onClick={() => setCmdOpen(true)}>
-          <Search size={13} />
-          <span>Search themes, apps, settings...</span>
-          <span className="titlebar-kbd">Ctrl+K</span>
-        </button>
+        <div className="row" style={{ gap: 8, marginLeft: 'auto', WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
+          <button className="titlebar-search" style={{ width: 240 }} onClick={() => setCmdOpen(true)}>
+            <Search size={13} />
+            <span>Search...</span>
+            <span className="titlebar-kbd">Ctrl+K</span>
+          </button>
 
-        <div className="window-controls">
-          {updateInfo?.updateAvailable && (
-            <button
-              className="btn btn-sm btn-primary"
-              style={{ marginRight: 6, padding: '3px 9px', fontSize: 11 }}
-              onClick={() => setActiveTab('settings')}
-            >
-              <Download size={12} /> Update v{updateInfo.latestVersion}
-            </button>
-          )}
-          <button className="win-btn" onClick={() => api.windowMinimize()} title="Minimize"><Minus size={14} /></button>
-          <button className="win-btn" onClick={() => api.windowMaximizeToggle()} title="Maximize"><Square size={12} /></button>
-          <button className="win-btn close" onClick={() => api.windowClose()} title="Close"><X size={15} /></button>
+          <button
+            className="win-btn"
+            style={{ position: 'relative', width: 32, height: 28 }}
+            title="Notifications & Updates"
+            onClick={() => setNotifOpen((v) => !v)}
+          >
+            <Bell size={15} color={updateInfo?.updateAvailable ? '#ff3b5c' : 'currentColor'} />
+            {updateInfo?.updateAvailable && (
+              <span
+                style={{
+                  position: 'absolute',
+                  top: 4,
+                  right: 5,
+                  width: 7,
+                  height: 7,
+                  borderRadius: 999,
+                  background: '#ff2442',
+                  boxShadow: '0 0 8px #ff2442'
+                }}
+              />
+            )}
+          </button>
+
+          <div className="window-controls">
+            <button className="win-btn" onClick={() => api.windowMinimize()} title="Minimize"><Minus size={14} /></button>
+            <button className="win-btn" onClick={() => api.windowMaximizeToggle()} title="Maximize"><Square size={12} /></button>
+            <button className="win-btn close" onClick={() => api.windowClose()} title="Close"><X size={15} /></button>
+          </div>
         </div>
       </header>
+
+      {notifOpen && (
+        <div
+          className="card stack"
+          style={{
+            position: 'fixed',
+            top: 50,
+            right: 16,
+            width: 330,
+            zIndex: 130,
+            boxShadow: '0 20px 50px rgba(0,0,0,0.68)'
+          }}
+        >
+          <div className="row between">
+            <strong>Notifications</strong>
+            <button className="win-btn" style={{ width: 24, height: 24 }} onClick={() => setNotifOpen(false)}>
+              <X size={13} />
+            </button>
+          </div>
+          {updateInfo?.updateAvailable ? (
+            <div className="stack" style={{ gap: 8 }}>
+              <div className="notice">
+                New update <strong>v{updateInfo.latestVersion}</strong> is ready to install! (Current: v{updateInfo.currentVersion})
+              </div>
+              <button
+                className="btn btn-primary btn-sm"
+                disabled={updateProgress !== null || !updateInfo.downloadUrl}
+                onClick={async () => {
+                  if (!updateInfo.downloadUrl || !updateInfo.assetName) return;
+                  setNotifOpen(false);
+                  setUpdateProgress(0);
+                  const res = await api.downloadAndInstallUpdate(updateInfo.downloadUrl, updateInfo.assetName);
+                  showToast(res.message);
+                  if (!res.success) setUpdateProgress(null);
+                }}
+              >
+                <Download size={13} />
+                {updateProgress !== null ? `Downloading ${updateProgress}%` : `Auto-Update to v${updateInfo.latestVersion}`}
+              </button>
+            </div>
+          ) : (
+            <p className="card-sub">No pending updates. You&apos;re running the latest version (v4.0.0).</p>
+          )}
+        </div>
+      )}
 
       <div className={`workspace ${collapsed ? 'collapsed' : ''}`}>
         {/* Collapsible Category Sidebar — NO bottom status panel, NO About section */}
@@ -479,6 +542,25 @@ export default function App() {
                     </button>
                   </div>
                 </div>
+
+                {updateInfo?.updateAvailable && (
+                  <div className="notice row between wrap">
+                    <span>Update available: <strong>v{updateInfo.latestVersion}</strong> — click to download, auto-close &amp; upgrade seamlessly.</span>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      disabled={updateProgress !== null || !updateInfo.downloadUrl}
+                      onClick={async () => {
+                        if (!updateInfo.downloadUrl || !updateInfo.assetName) return;
+                        setUpdateProgress(0);
+                        const res = await api.downloadAndInstallUpdate(updateInfo.downloadUrl, updateInfo.assetName);
+                        showToast(res.message);
+                        if (!res.success) setUpdateProgress(null);
+                      }}
+                    >
+                      <Download size={13} /> {updateProgress !== null ? `Downloading ${updateProgress}%` : 'Update Now'}
+                    </button>
+                  </div>
+                )}
 
                 <div className="grid grid-4">
                   <div className="card">
@@ -816,6 +898,15 @@ export default function App() {
                     />
 
                     <div className="row wrap">
+                      <button
+                        className="btn btn-sm"
+                        onClick={() => {
+                          updateSetting({ appAccent: editorTheme.palette.accentColor });
+                          showToast(`Applied ${editorTheme.palette.accentColor} accent to Theme Studio UI!`);
+                        }}
+                      >
+                        <Palette size={13} /> Apply to App UI
+                      </button>
                       <button
                         className="btn btn-sm"
                         onClick={async () => {
@@ -1246,7 +1337,7 @@ export default function App() {
                     <div>
                       <h3 className="card-title">App Updates</h3>
                       <p className="card-sub">
-                        Installed: <span className="mono">v{updateInfo?.currentVersion || '3.0.0'}</span>
+                        Installed: <span className="mono">v{updateInfo?.currentVersion || '4.0.0'}</span>
                         {updateInfo?.latestVersion ? ` • Latest: v${updateInfo.latestVersion}` : ''}
                       </p>
                     </div>

@@ -819,6 +819,114 @@ export const BUILT_IN_THEMES: ThemeDefinition[] = [
     })
   ),
   makeTheme(
+    'ps-emerald-glass',
+    'PS • Emerald Glass',
+    'Deep slate obsidian Photoshop theme with luminous emerald controls and clean neutral dividers.',
+    'dark',
+    'darkest',
+    ['photoshop'],
+    accentPalette({ bg: '#070E0C', secondary: '#0E1916', panel: '#13211D', accent: '#10B981', highlight: '#6EE7B7', selection: '#113F31', active: '#059669', hover: '#102F25', buttonBg: '#162721' })
+  ),
+  makeTheme(
+    'ps-solar-yellow',
+    'PS • Solar Yellow',
+    'Matte black Photoshop studio with high-visibility electric yellow highlights and strokes.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({ bg: '#0D0C07', secondary: '#16140C', panel: '#1D1B10', accent: '#FACC15', highlight: '#FEF08A', selection: '#4A3D09', active: '#EAB308', hover: '#332A08', buttonBg: '#231F0E' })
+  ),
+  makeTheme(
+    'ps-ruby-glass',
+    'PS • Ruby Glass',
+    'Apple-style glossy dark ruby Photoshop palette with glowing crimson active controls.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({ bg: '#0E0608', secondary: '#180B0E', panel: '#210F14', accent: '#E11D48', highlight: '#FDA4AF', selection: '#4F0E1F', active: '#BE123C', hover: '#360B16', buttonBg: '#241016' })
+  ),
+  makeTheme(
+    'ps-sky-breeze',
+    'PS • Sky Breeze',
+    'Crisp deep-graphite Photoshop layout energized with clear sky-blue highlights.',
+    'dark',
+    'dark',
+    ['photoshop'],
+    accentPalette({ bg: '#0B1117', secondary: '#121C26', panel: '#182431', accent: '#0EA5E9', highlight: '#7DD3FC', selection: '#103D59', active: '#0284C7', hover: '#152F42', buttonBg: '#192938' })
+  ),
+  makeTheme(
+    'pr-cyber-pink',
+    'PR • Cyber Pink',
+    'Ultra-dark Premiere Pro suite with neon-pink timeline labels and glossy contrast.',
+    'vibrant',
+    'darkest',
+    ['premiere'],
+    accentPalette({ bg: '#0D070C', secondary: '#160C15', panel: '#1F111D', accent: '#EC4899', highlight: '#F9A8D4', selection: '#4F1135', active: '#DB2777', hover: '#360E24', buttonBg: '#241221' })
+  ),
+  makeTheme(
+    'pr-arctic-mint',
+    'PR • Arctic Mint',
+    'Clean cool charcoal editing timeline accented with fresh mint label hues.',
+    'minimal',
+    'darkest',
+    ['premiere'],
+    accentPalette({ bg: '#08100F', secondary: '#0F1C1A', panel: '#152623', accent: '#2DD4BF', highlight: '#99F6E4', selection: '#11423C', active: '#14B8A6', hover: '#11332F', buttonBg: '#162B28' })
+  ),
+  makeTheme(
+    'pr-sunset-gold',
+    'PR • Sunset Gold',
+    'Warm color-suite obsidian base with golden amber timeline clip tinting.',
+    'dark',
+    'darkest',
+    ['premiere'],
+    accentPalette({ bg: '#0F0B07', secondary: '#19120B', panel: '#22180E', accent: '#F97316', highlight: '#FDBA74', selection: '#522308', active: '#EA580C', hover: '#361807', buttonBg: '#261A10' })
+  ),
+  makeTheme(
+    'ae-sapphire-glow',
+    'AE • Sapphire Glow',
+    'Rich deep-navy motion workspace with sapphire tab and 16-label color sync.',
+    'dark',
+    'darkest',
+    ['after-effects'],
+    accentPalette({ bg: '#060A14', secondary: '#0D1426', panel: '#131C36', accent: '#3B82F6', highlight: '#93C5FD', selection: '#173063', active: '#2563EB', hover: '#14244A', buttonBg: '#15203B' })
+  ),
+  makeTheme(
+    'ae-prism-aqua',
+    'AE • Prism Aqua',
+    'Zero-glare obsidian VFX backdrop with prismatic aqua tab colorization.',
+    'vibrant',
+    'darkest',
+    ['after-effects'],
+    accentPalette({ bg: '#060E10', secondary: '#0D1A1F', panel: '#12242B', accent: '#06B6D4', highlight: '#67E8F9', selection: '#0E424F', active: '#0891B2', hover: '#0E313B', buttonBg: '#132830' })
+  ),
+  makeTheme(
+    'ae-velvet-purple',
+    'AE • Velvet Purple',
+    'Signature velvety deep-purple After Effects theme with soft neon highlights.',
+    'dark',
+    'darkest',
+    ['after-effects'],
+    accentPalette({ bg: '#0C0714', secondary: '#140D22', panel: '#1C1230', accent: '#C084FC', highlight: '#E9D5FF', selection: '#3B1E66', active: '#A855F7', hover: '#2B164A', buttonBg: '#211536' })
+  ),
+  makeTheme(
+    'apple-obsidian-glass',
+    'Apple Obsidian Glass',
+    'Clean frosted obsidian glass aesthetic inspired by macOS & Apple Liquid Glass.',
+    'minimal',
+    'darkest',
+    ['photoshop', 'premiere', 'after-effects'],
+    accentPalette({ bg: '#0A0A0D', secondary: '#14141A', panel: '#1C1C24', border: '#2C2C38', accent: '#0A84FF', highlight: '#64D2FF', selection: '#143359', active: '#0071E3', hover: '#1E2533', buttonBg: '#23232E' })
+  ),
+  makeTheme(
+    'neon-sakura',
+    'Neon Sakura',
+    'Midnight charcoal base accented with luminous Japanese sakura pink.',
+    'vibrant',
+    'darkest',
+    ['photoshop', 'premiere', 'after-effects'],
+    accentPalette({ bg: '#0F090E', secondary: '#180F16', panel: '#21151E', border: '#33202E', accent: '#FF5C8A', highlight: '#FFA3BD', selection: '#4D1829', active: '#E6396E', hover: '#36131E', buttonBg: '#261722' })
+  ),
+  makeTheme(
     'light-studio',
     'Light Studio',
     'Clean daylight workspace for bright rooms and editorial typography.',

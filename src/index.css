@@ -351,16 +351,20 @@ html, body, #root {
 .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
+/* Apple Liquid Glass Cards & Glossy Specular Buttons */
 .card {
-  background: rgba(22, 14, 18, 0.72);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--ats-border);
-  border-radius: var(--ats-radius);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.085) 0%, rgba(22, 14, 18, 0.62) 48%, rgba(14, 9, 12, 0.72) 100%);
+  backdrop-filter: blur(26px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
   padding: 16px;
-  transition: border-color 140ms ease, transform 140ms ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    0 10px 30px rgba(0, 0, 0, 0.34);
+  transition: border-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 }
 .card:hover {
-  border-color: var(--ats-border-strong);
+  border-color: rgba(255, 255, 255, 0.22);
 }
 .card-title { margin: 0 0 4px; font-size: 14px; font-weight: 650; color: #fff; }
 .card-sub { margin: 0; font-size: 12px; color: var(--ats-text-muted); }
@@ -372,29 +376,36 @@ html, body, #root {
   justify-content: center;
   gap: 6px;
   padding: 8px 13px;
-  border-radius: var(--ats-radius-sm);
-  border: 1px solid var(--ats-border-strong);
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 100%);
+  backdrop-filter: blur(18px) saturate(150%);
   color: #fff;
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 12px rgba(0, 0, 0, 0.28);
+  transition: all 140ms ease;
 }
 .btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.11);
-  border-color: color-mix(in srgb, var(--ats-accent) 60%, transparent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.09) 100%);
+  border-color: color-mix(in srgb, var(--ats-accent) 70%, rgba(255,255,255,0.4));
 }
 .btn:active:not(:disabled) { transform: translateY(1px); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-primary {
-  background: var(--ats-accent);
-  border-color: color-mix(in srgb, var(--ats-accent) 85%, #fff);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--ats-accent) 100%, #ffffff 24%) 0%, var(--ats-accent) 52%, color-mix(in srgb, var(--ats-accent) 82%, #000000) 100%);
+  border-color: rgba(255, 255, 255, 0.35);
   color: #fff;
-  box-shadow: 0 6px 18px color-mix(in srgb, var(--ats-accent) 32%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 8px 22px color-mix(in srgb, var(--ats-accent) 42%, transparent);
 }
 .btn-primary:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--ats-accent) 88%, #000);
+  filter: brightness(1.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.58),
+    0 10px 26px color-mix(in srgb, var(--ats-accent) 52%, transparent);
 }
 .btn-danger {
   background: rgba(239, 35, 60, 0.15);

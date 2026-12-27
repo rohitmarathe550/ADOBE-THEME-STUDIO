@@ -1,6 +1,6 @@
 {
   "name": "adobe-theme-studio",
-  "version": "2.6.0",
+  "version": "3.0.0",
   "description": "Open-source Windows desktop app for managing Adobe Creative Cloud themes, custom color palettes, UXP companion panels, and safe backups.",
   "main": "dist-electron/electron/main.js",
   "author": "Adobe Theme Studio Contributors",
@@ -44,15 +44,23 @@
       "dist-electron/**/*",
       "uxp-panels/**/*",
       "schemas/**/*",
+      "assets/**/*",
       "package.json"
     ],
+    "extraResources": [
+      {
+        "from": "assets",
+        "to": "assets"
+      }
+    ],
     "win": {
+      "icon": "assets/icons/app.ico",
       "target": [
         "nsis",
         "portable"
       ],
       "signAndEditExecutable": false,
-      "requestedExecutionLevel": "requireAdministrator"
+      "requestedExecutionLevel": "asInvoker"
     },
     "portable": {
       "artifactName": "AdobeThemeStudio-Portable-${version}-${arch}.${ext}"
@@ -61,10 +69,12 @@
       "artifactName": "AdobeThemeStudio-Setup-${version}-${arch}.${ext}",
       "oneClick": false,
       "perMachine": false,
+      "allowElevation": true,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "Adobe Theme Studio"
+      "shortcutName": "Adobe Theme Studio",
+      "uninstallDisplayName": "Adobe Theme Studio"
     }
   }
 }

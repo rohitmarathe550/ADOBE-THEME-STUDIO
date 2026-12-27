@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron';
 import { validateTheme } from '../shared/schema';
 import type { AdobeAppId, AppSettings, ApplyResult, ThemeDefinition } from '../shared/types';
@@ -40,14 +41,23 @@ function getUxpPanelsDir(): string {
   return path.join(app.getAppPath(), 'uxp-panels');
 }
 
+function getAppIconPath(): string {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, 'assets', 'icons', 'app.ico');
+  }
+  return path.join(app.getAppPath(), 'assets', 'icons', 'app.ico');
+}
+
 function createWindow(): void {
   mainWindow = new BrowserWindow({
-    width: 1380,
-    height: 860,
+    width: 1420,
+    height: 880,
     minWidth: 1080,
     minHeight: 700,
-    backgroundColor: '#121316',
+    frame: false,
+    backgroundColor: '#090608',
     title: 'Adobe Theme Studio',
+    icon: fs.existsSync(getAppIconPath()) ? getAppIconPath() : undefined,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -553,6 +563,62 @@ function registerIpcHandlers(): void {
       await syncServer.stop();
     }
     return { running: syncServer.isRunning(), url: syncServer.getUrl() };
+  });
+
+  ipcMain.handle('win:minimize', () => mainWindow?.minimize());
+  ipcMain.handle('win:maximize-toggle', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    else mainWindow.maximize();
+  });
+  ipcMain.handle('win:close', () => mainWindow?.close());
+
+  ipcMain.handle('photoshop:check-access', () => {
+    const ps = detectAdobeApplications(store.getSettings().customInstallPaths).find((a) => a.id === 'photoshop');
+    const target = ps?.experimentalAdapterPath || null;
+    if (!target) return { writable: false, path: null };
+    try {
+      fs.accessSync(target, fs.constants.W_OK);
+      return { writable: true, path: target };
+    } catch {
+      return { writable: false, path: target };
+    }
+  });
+
+  ipcMain.handle('photoshop:unlock-access', () => {
+    const ps = detectAdobeApplications(store.getSettings().customInstallPaths).find((a) => a.id === 'photoshop');
+    const target = ps?.experimentalAdapterPath;
+    if (!target) {
+      return { success: false, message: 'Photoshop UIColors.txt not found on this PC.' };
+    }
+    try {
+      fs.accessSync(target, fs.constants.W_OK);
+      return { success: true, message: 'Photoshop UIColors.txt is already unlocked! No Admin prompt needed.' };
+    } catch {
+      // One-time UAC icacls grant so future theme applies NEVER ask for Admin again!
+      try {
+        const user = process.env.USERNAME || '';
+        const escapedPath = target.replace(/'/g, "''");
+        const cmd = `Start-Process -Verb RunAs -Wait -WindowStyle Hidden -FilePath icacls.exe -ArgumentList '"${escapedPath}" /grant "${user}:(M)"'`;
+        execFileSync('powershell.exe', ['-NoProfile', '-Command', cmd], {
+          windowsHide: true,
+          timeout: 30000
+        });
+        fs.accessSync(target, fs.constants.W_OK);
+        store.addLog('success', 'adapter', 'One-time write access unlocked for Photoshop UIColors.txt.');
+        return {
+          success: true,
+          message: 'Unlocked! Now every Photoshop theme applies in 1 click forever — ZERO Admin prompts needed!'
+        };
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        store.addLog('warn', 'adapter', 'One-time unlock cancelled or failed.', msg);
+        return {
+          success: false,
+          message: 'Unlock was cancelled or failed. Click "Unlock No-Admin" and approve the one-time Windows UAC prompt.'
+        };
+      }
+    }
   });
 
   ipcMain.handle('updater:check', () => checkForAppUpdates(app.getVersion()));

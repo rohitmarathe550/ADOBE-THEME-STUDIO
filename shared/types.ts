@@ -117,6 +117,14 @@ export interface AppSettings {
   recentThemeIds: string[];
   activeThemeIdByApp: Partial<Record<AdobeAppId, string>>;
   experimentalAdaptersEnabled: boolean;
+  // Stream Studio v18-style workspace customization
+  sidebarCollapsed: boolean;
+  sidebarSide: 'left' | 'right';
+  cardStyle: 'glass' | 'solid' | 'outlined' | 'elevated';
+  density: 'compact' | 'comfortable' | 'spacious';
+  glowIntensity: number;
+  reduceMotion: boolean;
+  appAccent: string;
 }
 
 export interface AppStatePayload {

@@ -549,6 +549,276 @@ export const BUILT_IN_THEMES: ThemeDefinition[] = [
     })
   ),
   makeTheme(
+    'ps-electric-blue',
+    'PS • Electric Blue',
+    'Deep midnight canvas with sharp electric-blue UI strokes, active icons, and scrollbar.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#080B12',
+      secondary: '#0E1420',
+      panel: '#121926',
+      accent: '#2563EB',
+      highlight: '#60A5FA',
+      selection: '#172E5A',
+      active: '#1D4ED8',
+      hover: '#152544',
+      buttonBg: '#141D2E'
+    })
+  ),
+  makeTheme(
+    'ps-hot-magenta',
+    'PS • Hot Magenta',
+    'Ultra-dark charcoal workspace energized with neon magenta controls and crisp white text.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#0C080E',
+      secondary: '#140E18',
+      panel: '#19111E',
+      accent: '#EC4899',
+      highlight: '#F472B6',
+      selection: '#4D1432',
+      active: '#DB2777',
+      hover: '#331022',
+      buttonBg: '#1F1221'
+    })
+  ),
+  makeTheme(
+    'ps-sunset-coral',
+    'PS • Sunset Coral',
+    'Obsidian matte canvas accented with warm coral-orange controls and focus states.',
+    'vibrant',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#0E0908',
+      secondary: '#16100E',
+      panel: '#1C1412',
+      accent: '#F97316',
+      highlight: '#FB923C',
+      selection: '#4F220A',
+      active: '#EA580C',
+      hover: '#331708',
+      buttonBg: '#221712'
+    })
+  ),
+  makeTheme(
+    'ps-ice-white',
+    'PS • Ice Monochrome',
+    'Minimal pure-black Photoshop UI with razor-sharp crisp white active accents.',
+    'minimal',
+    'darkest',
+    ['photoshop'],
+    accentPalette({
+      bg: '#050506',
+      secondary: '#0D0D10',
+      panel: '#131316',
+      accent: '#E4E4E7',
+      highlight: '#FFFFFF',
+      selection: '#2E2E36',
+      active: '#A1A1AA',
+      hover: '#222228',
+      buttonBg: '#1A1A20'
+    })
+  ),
+  makeTheme(
+    'pr-neon-violet',
+    'PR • Neon Violet',
+    'Deep obsidian editing suite with vibrant violet timeline label colors.',
+    'vibrant',
+    'darkest',
+    ['premiere'],
+    accentPalette({
+      bg: '#0B0812',
+      secondary: '#120E1F',
+      panel: '#181229',
+      accent: '#8B5CF6',
+      highlight: '#C4B5FD',
+      selection: '#331E63',
+      active: '#7C3AED',
+      hover: '#26174A',
+      buttonBg: '#1E1636'
+    })
+  ),
+  makeTheme(
+    'pr-emerald-cut',
+    'PR • Emerald Cut',
+    'Low-glare forest obsidian palette with bright emerald timeline clip labels.',
+    'dark',
+    'darkest',
+    ['premiere'],
+    accentPalette({
+      bg: '#070F0C',
+      secondary: '#0E1A15',
+      panel: '#13221C',
+      accent: '#10B981',
+      highlight: '#6EE7B7',
+      selection: '#114231',
+      active: '#059669',
+      hover: '#103025',
+      buttonBg: '#152820'
+    })
+  ),
+  makeTheme(
+    'pr-coral-reel',
+    'PR • Coral Reel',
+    'Modern creator editing look with energetic coral timeline highlights.',
+    'vibrant',
+    'darkest',
+    ['premiere'],
+    accentPalette({
+      bg: '#0D0908',
+      secondary: '#150F0E',
+      panel: '#1C1413',
+      accent: '#FB7185',
+      highlight: '#FDA4AF',
+      selection: '#4D1822',
+      active: '#E11D48',
+      hover: '#331118',
+      buttonBg: '#221516'
+    })
+  ),
+  makeTheme(
+    'ae-cyber-lime',
+    'AE • Cyber Lime',
+    'After Effects obsidian backdrop with glowing lime tab and label color palette.',
+    'vibrant',
+    'darkest',
+    ['after-effects'],
+    accentPalette({
+      bg: '#090C08',
+      secondary: '#10160E',
+      panel: '#161E13',
+      accent: '#A3E635',
+      highlight: '#D9F99D',
+      selection: '#30450B',
+      active: '#84CC16',
+      hover: '#233308',
+      buttonBg: '#1A2413'
+    })
+  ),
+  makeTheme(
+    'ae-gold-motion',
+    'AE • Gold Motion',
+    'Cinematic dark motion-design profile with rich amber-gold label & tab colors.',
+    'vibrant',
+    'darkest',
+    ['after-effects'],
+    accentPalette({
+      bg: '#0D0A07',
+      secondary: '#15100B',
+      panel: '#1D160F',
+      accent: '#F59E0B',
+      highlight: '#FCD34D',
+      selection: '#4F3408',
+      active: '#D97706',
+      hover: '#332208',
+      buttonBg: '#241B10'
+    })
+  ),
+  makeTheme(
+    'ae-rose-fx',
+    'AE • Rose FX',
+    'Dark charcoal VFX workspace accented with luminous rose-pink tabs & labels.',
+    'vibrant',
+    'darkest',
+    ['after-effects'],
+    accentPalette({
+      bg: '#0E080C',
+      secondary: '#160E14',
+      panel: '#1E131B',
+      accent: '#F43F5E',
+      highlight: '#FDA4AF',
+      selection: '#4D1221',
+      active: '#E11D48',
+      hover: '#330C16',
+      buttonBg: '#23131A'
+    })
+  ),
+  makeTheme(
+    'graphite-crimson',
+    'Graphite Crimson',
+    'Clean Stream-Studio-inspired obsidian & red universal palette for all three Adobe apps.',
+    'dark',
+    'darkest',
+    ['photoshop', 'premiere', 'after-effects'],
+    accentPalette({
+      bg: '#090608',
+      secondary: '#130C0F',
+      panel: '#1B1115',
+      border: '#311E24',
+      accent: '#FF2442',
+      highlight: '#FF6B81',
+      selection: '#4A121E',
+      active: '#D90429',
+      hover: '#2E0F17',
+      buttonBg: '#221217'
+    })
+  ),
+  makeTheme(
+    'arctic-frost',
+    'Arctic Frost',
+    'Cool dark steel-blue universal theme with icy cyan interactive highlights.',
+    'minimal',
+    'dark',
+    ['photoshop', 'premiere', 'after-effects'],
+    accentPalette({
+      bg: '#0E141B',
+      secondary: '#141D26',
+      panel: '#1A2530',
+      border: '#263442',
+      accent: '#38BDF8',
+      highlight: '#7DD3FC',
+      selection: '#143C54',
+      active: '#0284C7',
+      hover: '#193142',
+      buttonBg: '#1C2A38'
+    })
+  ),
+  makeTheme(
+    'obsidian-gold',
+    'Obsidian Gold',
+    'Luxury pure-black studio workspace with brushed champagne-gold controls.',
+    'dark',
+    'darkest',
+    ['photoshop', 'premiere', 'after-effects'],
+    accentPalette({
+      bg: '#080706',
+      secondary: '#110F0C',
+      panel: '#181511',
+      border: '#2E281F',
+      accent: '#EAB308',
+      highlight: '#FDE047',
+      selection: '#47360A',
+      active: '#CA8A04',
+      hover: '#2E2308',
+      buttonBg: '#201B12'
+    })
+  ),
+  makeTheme(
+    'cobalt-studio',
+    'Cobalt Studio',
+    'Classic high-precision dark blue-grey studio suite with vivid cobalt accents.',
+    'dark',
+    'darkest',
+    ['photoshop', 'premiere', 'after-effects'],
+    accentPalette({
+      bg: '#0A0D14',
+      secondary: '#111622',
+      panel: '#171E2E',
+      border: '#252F45',
+      accent: '#6366F1',
+      highlight: '#A5B4FC',
+      selection: '#242963',
+      active: '#4F46E5',
+      hover: '#1E234A',
+      buttonBg: '#1C2236'
+    })
+  ),
+  makeTheme(
     'light-studio',
     'Light Studio',
     'Clean daylight workspace for bright rooms and editorial typography.',

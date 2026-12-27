@@ -40,6 +40,13 @@ const api = {
   getUxpPanelsPath: (): Promise<string> => ipcRenderer.invoke('uxp:get-path'),
   toggleSyncServer: (enabled: boolean): Promise<{ running: boolean; url: string }> =>
     ipcRenderer.invoke('sync:toggle', enabled),
+  unlockPhotoshopWriteAccess: (): Promise<{ success: boolean; message: string }> =>
+    ipcRenderer.invoke('photoshop:unlock-access'),
+  checkPhotoshopWriteAccess: (): Promise<{ writable: boolean; path: string | null }> =>
+    ipcRenderer.invoke('photoshop:check-access'),
+  windowMinimize: (): Promise<void> => ipcRenderer.invoke('win:minimize'),
+  windowMaximizeToggle: (): Promise<void> => ipcRenderer.invoke('win:maximize-toggle'),
+  windowClose: (): Promise<void> => ipcRenderer.invoke('win:close'),
   checkForUpdates: (): Promise<{
     supported: boolean;
     currentVersion: string;

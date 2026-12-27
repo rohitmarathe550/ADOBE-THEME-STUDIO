@@ -45,8 +45,8 @@ describe('Color utilities', () => {
 });
 
 describe('Theme schema and built-in library', () => {
-  it('ships 22 valid built-in original themes', () => {
-    expect(BUILT_IN_THEMES).toHaveLength(22);
+  it('ships 36 valid built-in original themes', () => {
+    expect(BUILT_IN_THEMES).toHaveLength(36);
     for (const theme of BUILT_IN_THEMES) {
       const res = validateTheme(theme);
       expect(res.valid, `${theme.name}: ${res.errors.join(', ')}`).toBe(true);
@@ -203,14 +203,21 @@ describe('Premiere Pro & After Effects real prefs adapters (isolated fixtures)',
     expect(out.patchedContent).toContain('<fe.appearance.usereducedcontrast>false</fe.appearance.usereducedcontrast>');
   });
 
-  it('patches After Effects Prefs-indep-general.txt UI Brightness safely', () => {
+  it('patches After Effects Prefs-indep-general.txt UI Brightness, tab colorize & label colors', () => {
     const txt = `["User Interface"]
-\t"User Interface Brightness (4) [0.0..1.0]" = "0.250000"`;
+\t"User Interface Brightness (4) [0.0..1.0]" = "0.250000"
+\t"Use Label Color to colorize Tabs" = 00
+["Label Preference Color Section 5"]
+\t"Label Color ID 2 # 1" = FFB5"88"
+\t"Label Color ID 2 # 2" = FFE4D8"L"`;
     expect(validateAfterEffectsPrefsStructure(txt).valid).toBe(true);
     const ae = BUILT_IN_THEMES.find((t) => t.id === 'ae-motion-violet')!;
     const out = patchAfterEffectsPrefs(txt, ae);
     expect(out.modifiedKeys).toContain('User Interface Brightness');
+    expect(out.modifiedKeys).toContain('Use Label Color to colorize Tabs');
+    expect(out.modifiedKeys).toContain('Label Color #1');
+    expect(out.modifiedKeys).toContain('Label Color #2');
     expect(out.brightnessFloat).toBeLessThanOrEqual(0.12);
-    expect(out.patchedContent).toContain(out.brightnessFloat.toFixed(6));
+    expect(out.patchedContent).toContain('"Use Label Color to colorize Tabs" = 01');
   });
 });

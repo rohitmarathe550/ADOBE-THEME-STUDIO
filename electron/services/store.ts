@@ -17,15 +17,22 @@ export interface PersistedData {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  firstLaunchCompleted: false,
+  firstLaunchCompleted: true,
   autoBackupBeforeApply: true,
-  syncServerEnabled: true,
+  syncServerEnabled: false,
   syncServerPort: 47291,
   customInstallPaths: {},
-  favoriteThemeIds: ['midnight-black', 'classic-adobe-dark', 'creator-edition'],
-  recentThemeIds: ['midnight-black'],
+  favoriteThemeIds: ['ps-neon-red', 'ps-cyber-cyan', 'pr-timeline-crimson', 'ae-motion-violet'],
+  recentThemeIds: ['ps-neon-red'],
   activeThemeIdByApp: {},
-  experimentalAdaptersEnabled: false
+  experimentalAdaptersEnabled: true,
+  sidebarCollapsed: false,
+  sidebarSide: 'left',
+  cardStyle: 'glass',
+  density: 'comfortable',
+  glowIntensity: 1,
+  reduceMotion: false,
+  appAccent: '#ff2442'
 };
 
 export class AppStore {

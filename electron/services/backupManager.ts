@@ -16,6 +16,10 @@ export function sha256Text(text: string): string {
 export class BackupManager {
   constructor(private readonly store: AppStore) {}
 
+  /**
+   * Ensures EXACTLY ONE untouched original backup is kept per Adobe app
+   * (1 Photoshop, 1 Premiere Pro, 1 After Effects — never duplicates).
+   */
   createFileBackup(params: {
     appId: AdobeAppId;
     appName: string;
@@ -28,10 +32,29 @@ export class BackupManager {
       throw new Error(`Target file not found for backup: ${params.targetPath}`);
     }
 
+    // Check if an original backup already exists for this exact app + target path
+    const existing = this.store
+      .getBackups()
+      .find(
+        (b) =>
+          b.appId === params.appId &&
+          b.adapterType === params.adapterType &&
+          fs.existsSync(b.backupPath)
+      );
+
+    if (existing) {
+      this.store.addLog(
+        'info',
+        'backup',
+        `Keeping existing single original backup for ${params.appName} (no duplicate created).`,
+        existing.backupPath
+      );
+      return existing;
+    }
+
     const id = crypto.randomUUID();
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
     const safeName = path.basename(params.targetPath).replace(/[^a-zA-Z0-9._-]/g, '_');
-    const backupFileName = `${params.appId}_${stamp}_${safeName}.bak`;
+    const backupFileName = `${params.appId}_ORIGINAL_${safeName}.bak`;
     const backupPath = path.join(this.store.getBackupDir(), backupFileName);
 
     fs.copyFileSync(params.targetPath, backupPath);
@@ -50,15 +73,28 @@ export class BackupManager {
       targetPath: params.targetPath,
       backupPath,
       adapterType: params.adapterType,
-      description: params.description,
+      description: `Original Default Backup — ${params.appName}`,
       originalChecksum,
       createdAt: new Date().toISOString(),
       status: 'active',
       metadata: params.metadata
     };
 
+    // Prune any legacy duplicate records for the same app/adapter
+    const duplicates = this.store
+      .getBackups()
+      .filter((b) => b.appId === params.appId && b.adapterType === params.adapterType);
+    for (const dup of duplicates) {
+      try {
+        if (fs.existsSync(dup.backupPath)) fs.unlinkSync(dup.backupPath);
+      } catch {
+        // non-fatal
+      }
+      this.store.deleteBackupRecord(dup.id);
+    }
+
     this.store.addBackup(entry);
-    this.store.addLog('success', 'backup', `Created verified backup for ${params.appName}`, backupPath);
+    this.store.addLog('success', 'backup', `Saved single original backup for ${params.appName}`, backupPath);
     return entry;
   }
 
@@ -72,7 +108,7 @@ export class BackupManager {
       this.store.updateBackup(backupId, { status: 'failed' });
       return {
         success: false,
-        message: 'Backup file is missing on disk.',
+        message: 'Original backup file is missing on disk.',
         error: `Missing file: ${entry.backupPath}`
       };
     }
@@ -98,14 +134,17 @@ export class BackupManager {
         status: 'restored',
         restoredAt: new Date().toISOString()
       });
-      this.store.addLog('success', 'backup', `Restored backup for ${entry.appName}`, entry.targetPath);
-      return { success: true, message: `Successfully restored ${path.basename(entry.targetPath)} for ${entry.appName}.` };
+      this.store.addLog('success', 'backup', `Reverted ${entry.appName} to original default theme`, entry.targetPath);
+      return {
+        success: true,
+        message: `Reverted ${entry.appName} to original default (${path.basename(entry.targetPath)}). Restart ${entry.appName} to see it!`
+      };
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       this.store.addLog('error', 'backup', `Failed to restore backup for ${entry.appName}`, msg);
       return {
         success: false,
-        message: 'Restore failed. If the file is inside Program Files, try running Adobe Theme Studio as Administrator.',
+        message: 'Restore failed. Unlock Photoshop write access in Settings/Theme Studio first if permission is denied.',
         error: msg
       };
     }

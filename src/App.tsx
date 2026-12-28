@@ -399,7 +399,7 @@ export default function App() {
         <div className="titlebar-brand">
           <Logo size={24} />
           <strong>ADOBE THEME STUDIO</strong>
-          <span className="version-chip">v4.0.0</span>
+          <span className="version-chip">v4.1.0</span>
         </div>
 
         <div className="row" style={{ gap: 8, marginLeft: 'auto', WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
@@ -1337,7 +1337,7 @@ export default function App() {
                     <div>
                       <h3 className="card-title">App Updates</h3>
                       <p className="card-sub">
-                        Installed: <span className="mono">v{updateInfo?.currentVersion || '4.0.0'}</span>
+                        Installed: <span className="mono">v{updateInfo?.currentVersion || '4.1.0'}</span>
                         {updateInfo?.latestVersion ? ` • Latest: v${updateInfo.latestVersion}` : ''}
                       </p>
                     </div>

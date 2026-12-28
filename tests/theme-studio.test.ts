@@ -19,6 +19,9 @@ import {
   patchAfterEffectsPrefs,
   validateAfterEffectsPrefsStructure
 } from '../electron/services/adapters/afterEffects';
+import {
+  patchDebugDatabaseThemeColorizing
+} from '../electron/services/adapters/debugDatabase';
 import { AppStore } from '../electron/services/store';
 import { BackupManager } from '../electron/services/backupManager';
 import type { DetectedApp } from '../shared/types';
@@ -219,5 +222,13 @@ describe('Premiere Pro & After Effects real prefs adapters (isolated fixtures)',
     expect(out.modifiedKeys).toContain('Label Color #2');
     expect(out.brightnessFloat).toBeLessThanOrEqual(0.12);
     expect(out.patchedContent).toContain('"Use Label Color to colorize Tabs" = 01');
+  });
+
+  it('enables Enable_Theme_Colorizing and Enable_Theme_Color_Menu in Debug Database.txt', () => {
+    const sample = 'Enable_Theme_Colorizing\tfalse\t\nOtherFlag\ttrue\ttrue\n';
+    const res = patchDebugDatabaseThemeColorizing(sample, true);
+    expect(res.patchedContent).toContain('Enable_Theme_Colorizing\ttrue\t');
+    expect(res.patchedContent).toContain('Enable_Theme_Color_Menu\ttrue\t');
+    expect(res.modifiedKeys.length).toBe(2);
   });
 });

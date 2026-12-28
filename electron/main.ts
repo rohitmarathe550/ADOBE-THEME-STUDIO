@@ -25,6 +25,10 @@ import {
   validateAfterEffectsPrefsStructure
 } from './services/adapters/afterEffects';
 import {
+  findDebugDatabaseFile,
+  patchDebugDatabaseThemeColorizing
+} from './services/adapters/debugDatabase';
+import {
   checkForAppUpdates,
   downloadAndLaunchInstaller
 } from './services/updater';
@@ -409,8 +413,25 @@ function registerIpcHandlers(): void {
             };
           }
           fs.writeFileSync(prefsFile, patched.patchedContent, 'utf-8');
+
+          // Also enable hidden Theme Colorizing flag in Premiere Pro Debug Database.txt
+          let debugNote = '';
+          const prDebugPath = findDebugDatabaseFile('Premiere Pro');
+          if (prDebugPath) {
+            try {
+              const dbgOrig = fs.readFileSync(prDebugPath, 'utf-8');
+              const dbgPatched = patchDebugDatabaseThemeColorizing(dbgOrig, true);
+              if (dbgPatched.modifiedKeys.length > 0) {
+                fs.writeFileSync(prDebugPath, dbgPatched.patchedContent, 'utf-8');
+                debugNote = ' + unlocked Theme Colorizing in Debug Database.txt (check Edit → Preferences → Appearance).';
+              }
+            } catch {
+              // Non-fatal
+            }
+          }
+
           store.updateSettings({ activeThemeIdByApp: { ...settings.activeThemeIdByApp, premiere: theme.id } });
-          store.addLog('success', 'adapter', `Applied "${theme.name}" to Premiere Pro prefs (brightness=${patched.brightnessValue.toFixed(1)}, reducedContrast=${patched.reducedContrast}).`);
+          store.addLog('success', 'adapter', `Applied "${theme.name}" to Premiere Pro prefs (brightness=${patched.brightnessValue.toFixed(1)}, reducedContrast=${patched.reducedContrast})${debugNote}`);
           return {
             success: true,
             appId: 'premiere',
@@ -418,7 +439,7 @@ function registerIpcHandlers(): void {
             backupId,
             verified: true,
             requiresRestart: true,
-            message: `Updated ${patched.modifiedKeys.join(', ')} in Premiere Pro Prefs (brightness ${patched.brightnessValue.toFixed(1)}). Restart Premiere Pro to see it!`
+            message: `Updated ${patched.modifiedKeys.length} keys in Premiere Pro Prefs${debugNote} Restart Premiere Pro!`
           };
         } catch (err) {
           return {
@@ -478,8 +499,25 @@ function registerIpcHandlers(): void {
             };
           }
           fs.writeFileSync(prefsFile, patched.patchedContent, 'utf-8');
+
+          // Also enable hidden Enable_Theme_Colorizing flag in After Effects Debug Database.txt!
+          let aeDebugNote = '';
+          const aeDebugPath = findDebugDatabaseFile('After Effects');
+          if (aeDebugPath) {
+            try {
+              const dbgOrig = fs.readFileSync(aeDebugPath, 'utf-8');
+              const dbgPatched = patchDebugDatabaseThemeColorizing(dbgOrig, true);
+              if (dbgPatched.modifiedKeys.length > 0) {
+                fs.writeFileSync(aeDebugPath, dbgPatched.patchedContent, 'utf-8');
+                aeDebugNote = ' + unlocked Theme Colorizing (open Edit → Preferences → Appearance → Change Color!).';
+              }
+            } catch {
+              // Non-fatal
+            }
+          }
+
           store.updateSettings({ activeThemeIdByApp: { ...settings.activeThemeIdByApp, 'after-effects': theme.id } });
-          store.addLog('success', 'adapter', `Applied "${theme.name}" UI brightness (${patched.brightnessFloat}) to After Effects prefs.`);
+          store.addLog('success', 'adapter', `Applied "${theme.name}" UI brightness (${patched.brightnessFloat}) & 16 labels to After Effects${aeDebugNote}`);
           return {
             success: true,
             appId: 'after-effects',
@@ -487,7 +525,7 @@ function registerIpcHandlers(): void {
             backupId,
             verified: true,
             requiresRestart: true,
-            message: `Updated UI Brightness to ${patched.brightnessFloat} in After Effects Prefs. Restart After Effects to see it!`
+            message: `Updated ${patched.modifiedKeys.length} keys in After Effects Prefs${aeDebugNote} Restart After Effects!`
           };
         } catch (err) {
           return {
